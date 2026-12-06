@@ -1,11 +1,35 @@
 {
  "systems": [
   {
+   "id": "ours_70m",
+   "name": "Kantha 70M",
+   "size": "70M",
+   "licence": "MIT",
+   "url": "https://huggingface.co/sauravssss/voice-model/blob/main/gpu_small.pt",
+   "has_audio": true,
+   "summary": {
+    "n": 40,
+    "failed": 0,
+    "cer_hi": 0.08442669187720817,
+    "wer_hi": 0.2345979020979021,
+    "cer_hinglish_roman": 0.21629931556201687,
+    "wer_hinglish_roman": 0.4522433122433122,
+    "cer_hinglish_mixed": 0.1581051231970852,
+    "wer_hinglish_mixed": 0.3513311688311688,
+    "cer_en_in": 0.08522526755466095,
+    "wer_en_in": 0.10108585858585858,
+    "cer_all": 0.1360140995477428,
+    "sim_seen": 0.6897678822278976,
+    "sim_unseen": 0.20087024942040443,
+    "rtf": 1.3481113956466069
+   }
+  },
+  {
    "id": "ours",
-   "name": "Kantha (this project)",
+   "name": "Kantha 8.6M (browser model)",
    "size": "8.6M",
    "licence": "MIT",
-   "url": "https://github.com/saurav-shakya/Voice-model",
+   "url": "https://huggingface.co/sauravssss/voice-model/blob/main/cpu_small.pt",
    "has_audio": true,
    "summary": {
     "n": 40,
@@ -105,6 +129,11 @@
    "voice": "seen_hi_female",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.0196078431372549,
+     "sim": 0.7659634947776794,
+     "heard": "नमाजते, आप कैसे हैं? मुझे आपसे मिलकर बहुत खुशी हुई."
+    },
     "ours": {
      "cer": 0.23529411764705882,
      "sim": 0.7023049592971802,
@@ -134,6 +163,11 @@
    "voice": "seen_hi_male",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.1,
+     "sim": 0.7693344354629517,
+     "heard": "आज मौसम बहुत सुहारना है, जो कहीं घूने चलते हैं."
+    },
     "ours": {
      "cer": 0.24,
      "sim": 0.6729601621627808,
@@ -163,6 +197,11 @@
    "voice": "unseen_hi_male",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.109375,
+     "sim": 0.13308797776699066,
+     "heard": "प्रप्या अपना नाम और फोन नमबर बढ़ाए ताकि हम आप से सब्पर्ट कर सकें।"
+    },
     "ours": {
      "cer": 0.25,
      "sim": 0.26406770944595337,
@@ -192,6 +231,11 @@
    "voice": "unseen_en_speaker",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.05660377358490566,
+     "sim": 0.34561407566070557,
+     "heard": "अभरात एक विशाल देश है जहां अने भाशाएं बोली जाती हैं।"
+    },
     "ours": {
      "cer": 0.1509433962264151,
      "sim": 0.32445859909057617,
@@ -221,6 +265,11 @@
    "voice": "seen_hi_female",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.0,
+     "sim": 0.7101565003395081,
+     "heard": "आपका ओर्डर कल शाम तक आपके घर पहुंच जाएगा."
+    },
     "ours": {
      "cer": 0.13043478260869565,
      "sim": 0.6150712966918945,
@@ -250,6 +299,11 @@
    "voice": "seen_hi_male",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.14893617021276595,
+     "sim": 0.7222692966461182,
+     "heard": "किया आप मुझे railway station का रास्ता बता सकते हैं?"
+    },
     "ours": {
      "cer": 0.02127659574468085,
      "sim": 0.6758701801300049,
@@ -279,6 +333,11 @@
    "voice": "unseen_hi_male",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.09615384615384616,
+     "sim": 0.1289849877357483,
+     "heard": "इस महीने बेजी का बिल 2500 रुपेया है."
+    },
     "ours": {
      "cer": 0.09615384615384616,
      "sim": 0.19507794082164764,
@@ -308,6 +367,11 @@
    "voice": "unseen_en_speaker",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.02564102564102564,
+     "sim": 0.3899977505207062,
+     "heard": "मेहना करने वालों की कभी हार नहीं होती."
+    },
     "ours": {
      "cer": 0.1794871794871795,
      "sim": 0.32565319538116455,
@@ -337,6 +401,11 @@
    "voice": "seen_hi_female",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.21818181818181817,
+     "sim": 0.7449784874916077,
+     "heard": "अपर नेका है कि रोज सुबा आधा घंता फैलना चाहिए।"
+    },
     "ours": {
      "cer": 0.21818181818181817,
      "sim": 0.6055585741996765,
@@ -366,6 +435,11 @@
    "voice": "seen_hi_male",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.06976744186046512,
+     "sim": 0.7622025012969971,
+     "heard": "बच्शों को कहानियां सुनना बहुत परसंद होता है।"
+    },
     "ours": {
      "cer": 0.06976744186046512,
      "sim": 0.6513274908065796,
@@ -395,6 +469,11 @@
    "voice": "unseen_hi_male",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.6829268292682927,
+     "sim": 0.11581330746412277,
+     "heard": "प्रीज ताइम पे आजाना."
+    },
     "ours": {
      "cer": 0.2682926829268293,
      "sim": 0.20847024023532867,
@@ -424,6 +503,11 @@
    "voice": "unseen_en_speaker",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.0967741935483871,
+     "sim": 0.37349236011505127,
+     "heard": "मुझी लगता है कि यह प्लान काफी आच्छा है, लिकिन बादेत थुड़ा ज्यारा है."
+    },
     "ours": {
      "cer": 0.1935483870967742,
      "sim": 0.2823840379714966,
@@ -453,6 +537,11 @@
    "voice": "seen_hi_female",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.05172413793103448,
+     "sim": 0.7385074496269226,
+     "heard": "आपका order confirm हो गया है, डेली वे दो दिन में हो जाएगी."
+    },
     "ours": {
      "cer": 0.0,
      "sim": 0.6407454013824463,
@@ -482,6 +571,11 @@
    "voice": "seen_hi_male",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.17647058823529413,
+     "sim": 0.7268435955047607,
+     "heard": "भरे वीकेंड पी मुवी देखने चलें क्या?"
+    },
     "ours": {
      "cer": 0.2647058823529412,
      "sim": 0.6841941475868225,
@@ -511,6 +605,11 @@
    "voice": "unseen_hi_male",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.17777777777777778,
+     "sim": 0.13799916207790375,
+     "heard": "मैंने अभी ओफिस में हूँ, ठोली दिर में कॉल करता हूँ."
+    },
     "ours": {
      "cer": 0.15555555555555556,
      "sim": 0.18935054540634155,
@@ -540,6 +639,11 @@
    "voice": "unseen_en_speaker",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.075,
+     "sim": 0.31511494517326355,
+     "heard": "क्या आप मुझे अपन email address भीच सकते हैं?"
+    },
     "ours": {
      "cer": 0.05,
      "sim": 0.2849612236022949,
@@ -569,6 +673,11 @@
    "voice": "seen_hi_female",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.23333333333333334,
+     "sim": 0.7746080160140991,
+     "heard": "इस एप को डाउनलोड करना बहुत एजी है, बस लेन पेटले करो."
+    },
     "ours": {
      "cer": 0.2833333333333333,
      "sim": 0.6724827289581299,
@@ -598,6 +707,11 @@
    "voice": "seen_hi_male",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.14893617021276595,
+     "sim": 0.8399239182472229,
+     "heard": "आज ट्राफीक बहुत जिरादा था इसलिए मैंड लेट हो गया"
+    },
     "ours": {
      "cer": 0.10638297872340426,
      "sim": 0.7179188132286072,
@@ -627,6 +741,11 @@
    "voice": "unseen_hi_male",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.21052631578947367,
+     "sim": 0.1744670867919922,
+     "heard": "एक किनन साथ से स्कूल है, आपको एक confirmation message मिल जाएगा."
+    },
     "ours": {
      "cer": 0.5789473684210527,
      "sim": 0.2556997239589691,
@@ -656,6 +775,11 @@
    "voice": "unseen_en_speaker",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.30952380952380953,
+     "sim": 0.3034352660179138,
+     "heard": "याएर, यह हैपोन का कैमर बहुत ही एमजीन है."
+    },
     "ours": {
      "cer": 0.2619047619047619,
      "sim": 0.285078227519989,
@@ -685,6 +809,11 @@
    "voice": "seen_hi_female",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.21568627450980393,
+     "sim": 0.7506245374679565,
+     "heard": "कतल सुबहरदास बजे मीटिंग है पीस टाइम पर आजाना"
+    },
     "ours": {
      "cer": 0.1568627450980392,
      "sim": 0.6297943592071533,
@@ -714,6 +843,11 @@
    "voice": "seen_hi_male",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.07017543859649122,
+     "sim": 0.7178913354873657,
+     "heard": "मैंने अपने laptop repair के लिए एक service center में दिया है."
+    },
     "ours": {
      "cer": 0.17543859649122806,
      "sim": 0.6776508092880249,
@@ -743,6 +877,11 @@
    "voice": "unseen_hi_male",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.07692307692307693,
+     "sim": 0.113852858543396,
+     "heard": "आपका account successfully verified हो गया है."
+    },
     "ours": {
      "cer": 0.5384615384615384,
      "sim": 0.114964559674263,
@@ -772,6 +911,11 @@
    "voice": "unseen_en_speaker",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.09523809523809523,
+     "sim": 0.35668104887008667,
+     "heard": "इस Geek and हुम लोग रोड ट्रीप पर जा रहे हैं"
+    },
     "ours": {
      "cer": 0.11904761904761904,
      "sim": 0.22594377398490906,
@@ -801,6 +945,11 @@
    "voice": "seen_hi_female",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.21311475409836064,
+     "sim": 0.7457103729248047,
+     "heard": "मुझे यह दिजाइन बहुत पसान आया, लेकिन कलर थोड़ा चेंज कर दो."
+    },
     "ours": {
      "cer": 0.21311475409836064,
      "sim": 0.6438408493995667,
@@ -830,6 +979,11 @@
    "voice": "seen_hi_male",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.22,
+     "sim": 0.7605527639389038,
+     "heard": "अब तर ने कहा है कि डेली एक्सरसेस करना जरूरी है."
+    },
     "ours": {
      "cer": 0.3,
      "sim": 0.6331198215484619,
@@ -859,6 +1013,11 @@
    "voice": "unseen_hi_male",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.05263157894736842,
+     "sim": 0.18030938506126404,
+     "heard": "क्या आप अपनी location शेर कर सकते हैं?"
+    },
     "ours": {
      "cer": 0.2631578947368421,
      "sim": 0.190233051776886,
@@ -888,6 +1047,11 @@
    "voice": "unseen_en_speaker",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.1896551724137931,
+     "sim": 0.3478963375091553,
+     "heard": "फ्राज दो घंते दिले हो गई है, इसलिए हुन लेक्त पहुंचेंगे।"
+    },
     "ours": {
      "cer": 0.27586206896551724,
      "sim": 0.2171458899974823,
@@ -917,6 +1081,11 @@
    "voice": "seen_hi_female",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.2553191489361702,
+     "sim": 0.6022852659225464,
+     "heard": "और उनले पेमेंट करने के लिए ये कोट स्टेन कीजिए."
+    },
     "ours": {
      "cer": 0.19148936170212766,
      "sim": 0.5575956106185913,
@@ -946,6 +1115,11 @@
    "voice": "seen_hi_male",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.19230769230769232,
+     "sim": 0.7151413559913635,
+     "heard": "मिर्णिना थोंग चर्च्स नहीं हो रहा, चगर खराब हो गया है."
+    },
     "ours": {
      "cer": 0.19230769230769232,
      "sim": 0.6546686887741089,
@@ -975,6 +1149,11 @@
    "voice": "unseen_hi_male",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.0,
+     "sim": 0.11291813105344772,
+     "heard": "Good morning. Thank you for calling. How may I help you today?"
+    },
     "ours": {
      "cer": 0.03389830508474576,
      "sim": 0.05770784988999367,
@@ -1004,6 +1183,11 @@
    "voice": "unseen_en_speaker",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.0,
+     "sim": 0.09747887402772903,
+     "heard": "Your order has been shipped and will reach you by Friday evening."
+    },
     "ours": {
      "cer": 0.03125,
      "sim": 0.129512220621109,
@@ -1033,6 +1217,11 @@
    "voice": "seen_hi_female",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.0,
+     "sim": 0.6122032403945923,
+     "heard": "The total amount is 1,25,000 rupees."
+    },
     "ours": {
      "cer": 0.0,
      "sim": 0.35187575221061707,
@@ -1062,6 +1251,11 @@
    "voice": "seen_hi_male",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.12962962962962962,
+     "sim": 0.3448983430862427,
+     "heard": "Share your registered mobile number to continue."
+    },
     "ours": {
      "cer": 0.07407407407407407,
      "sim": 0.47137486934661865,
@@ -1091,6 +1285,11 @@
    "voice": "unseen_hi_male",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.07017543859649122,
+     "sim": 0.14004501700401306,
+     "heard": "train to Mumbai will depart from platform number four."
+    },
     "ours": {
      "cer": 0.12280701754385964,
      "sim": 0.18873757123947144,
@@ -1120,6 +1319,11 @@
    "voice": "unseen_en_speaker",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.0,
+     "sim": 0.05236200615763664,
+     "heard": "We are planning to launch the new product next month."
+    },
     "ours": {
      "cer": 0.0,
      "sim": 0.15336714684963226,
@@ -1149,6 +1353,11 @@
    "voice": "seen_hi_female",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.1875,
+     "sim": 0.5607138872146606,
+     "heard": "We do the needful and reward at the earliest."
+    },
     "ours": {
      "cer": 0.14583333333333334,
      "sim": 0.25971129536628723,
@@ -1178,6 +1387,11 @@
    "voice": "seen_hi_male",
    "seen": true,
    "scores": {
+    "ours_70m": {
+     "cer": 0.06779661016949153,
+     "sim": 0.43054884672164917,
+     "heard": "Nile is a diverse country with many languages and cultures."
+    },
     "ours": {
      "cer": 0.0,
      "sim": 0.18722978234291077,
@@ -1207,6 +1421,11 @@
    "voice": "unseen_hi_male",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.07407407407407407,
+     "sim": 0.04235989972949028,
+     "heard": "you please repeat that slowly. I did not understand."
+    },
     "ours": {
      "cer": 0.07407407407407407,
      "sim": 0.19031581282615662,
@@ -1236,6 +1455,11 @@
    "voice": "unseen_en_speaker",
    "seen": false,
    "scores": {
+    "ours_70m": {
+     "cer": 0.3230769230769231,
+     "sim": 0.15549451112747192,
+     "heard": "The meeting has been restitual to 3.30 in the afternoon."
+    },
     "ours": {
      "cer": 0.2923076923076923,
      "sim": 0.14328059554100037,
