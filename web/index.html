@@ -5,467 +5,248 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kantha: Hindi, Hinglish and Indian English voice cloning</title>
 <meta name="description" content="Kantha clones a voice from a few seconds of audio and speaks Hindi, Hinglish and Indian English, entirely in your browser.">
-<meta name="theme-color" content="#16133a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316133a'/%3E%3Cg stroke-width='3' stroke-linecap='round' stroke-dasharray='3 2.5'%3E%3Cpath d='M9 11v10' stroke='%23e8b33a'/%3E%3Cpath d='M16 6v20' stroke='%23e2492b'/%3E%3Cpath d='M23 11v10' stroke='%23f4ecdd'/%3E%3C/g%3E%3C/svg%3E">
 <style>
-  @font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap;
-    src: url(https://cdn.jsdelivr.net/fontsource/fonts/instrument-serif@latest/latin-400-normal.woff2) format("woff2"); }
-  @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap;
-    src: url(https://cdn.jsdelivr.net/fontsource/fonts/instrument-serif@latest/latin-400-italic.woff2) format("woff2"); }
-  @font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; font-display: swap;
-    src: url(https://cdn.jsdelivr.net/fontsource/fonts/instrument-sans:vf@latest/latin-wght-normal.woff2) format("woff2"); }
-  @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400 700; font-display: swap;
-    src: url(https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono:vf@latest/latin-wght-normal.woff2) format("woff2"); }
-  @font-face { font-family: "Tiro Devanagari Hindi"; font-style: normal; font-weight: 400; font-display: swap;
-    src: url(https://cdn.jsdelivr.net/fontsource/fonts/tiro-devanagari-hindi@latest/devanagari-400-normal.woff2) format("woff2"); }
-  @font-face { font-family: "Noto Sans Devanagari"; font-style: normal; font-weight: 400 700; font-display: swap;
-    src: url(https://cdn.jsdelivr.net/fontsource/fonts/noto-sans-devanagari:vf@latest/devanagari-wght-normal.woff2) format("woff2"); }
-
   :root {
-    color-scheme: light;
-    --cotton: #f4ecdd; --cotton-2: #ebe0cc; --paper: #fbf6ec;
-    --ink: #16133a; --ink-2: #2a2660; --text: #1d1a17; --muted: #6b6255; --line: #d8cbb3;
-    --red: #e2492b; --turmeric: #e8b33a; --green: #2f7d5b;
-    --serif: "Instrument Serif", "Tiro Devanagari Hindi", Georgia, serif;
-    --sans: "Instrument Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-    --deva: "Tiro Devanagari Hindi", "Noto Serif Devanagari", serif;
-    --stitch: repeating-linear-gradient(90deg, currentColor 0 10px, transparent 10px 18px);
-    --radius: 18px;
+    color-scheme: light dark;
+    --bg: #f6f5f1; --card: #ffffff; --soft: #efede7; --ink: #1c1b19; --muted: #66625b; --faint: #8f8a81;
+    --line: #dedbd3; --accent: #b4441f; --accent-soft: #f6e6de; --on-accent: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161513; --card: #201f1c; --soft: #2a2925; --ink: #edeae4; --muted: #a09b92; --faint: #7d7870;
+      --line: #37352f; --accent: #f08a5d; --accent-soft: #3a2a22; --on-accent: #1c1b19; }
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; scroll-padding-top: 76px; }
   body {
-    margin: 0; color: var(--text); background: var(--cotton);
-    font: 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased;
-    background-image: radial-gradient(rgba(22, 19, 58, 0.05) 1px, transparent 1.2px);
-    background-size: 7px 7px;
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
   main { display: block; }
-  ::selection { background: var(--turmeric); color: var(--ink); }
-  a { color: inherit; }
   [hidden] { display: none !important; }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
-  .stitch { height: 3px; color: var(--red); background: var(--stitch); border: 0; margin: 0; opacity: 0.85; }
-  .eyebrow {
-    font: 600 12px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--red);
-    display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px;
-  }
-  .eyebrow::before { content: ""; width: 28px; height: 2px; background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 10px); }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  .narrow { max-width: 720px; }
 
-  /* ------------------------------------------------------------ nav */
-  .nav {
-    position: sticky; top: 0; z-index: 20; color: var(--cotton);
-    background: rgba(22, 19, 58, 0.86); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
-    border-bottom: 1px solid rgba(244, 236, 221, 0.08);
-  }
-  .nav .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
-  .brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; margin-right: auto; }
-  .brand .deva { font: 26px/1 var(--deva); color: var(--turmeric); }
-  .brand .latin { font: 22px/1 var(--serif); letter-spacing: 0.01em; }
-  .nav a.link { font-size: 15px; text-decoration: none; opacity: 0.72; transition: opacity 0.15s; }
-  .nav a.link:hover { opacity: 1; }
-  .nav .pill {
-    font: 600 14px/1 var(--sans); text-decoration: none; color: var(--ink); background: var(--turmeric);
-    padding: 10px 16px; border-radius: 999px; transition: transform 0.15s;
-  }
-  .nav .pill:hover { transform: translateY(-1px); }
+  /* header */
+  .top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; gap: 22px; height: 60px; font-size: 15px; }
+  .logo { display: flex; align-items: baseline; gap: 8px; font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; margin-right: auto; }
+  .logo span { font-weight: 500; color: var(--accent); }
+  .top a.nav { color: var(--muted); text-decoration: none; }
+  .top a.nav:hover { color: var(--ink); }
+  .top a.gh { color: var(--ink); text-decoration: none; font-weight: 600; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 7px 12px; }
+  .top a.gh:hover { border-color: var(--accent); }
 
-  /* ------------------------------------------------------------ hero */
-  .hero { position: relative; overflow: hidden; color: var(--cotton); background: var(--ink); padding: 72px 0 0; isolation: isolate; }
-  .hero::before {
-    content: ""; position: absolute; inset: 0; z-index: -1;
-    background:
-      radial-gradient(60% 70% at 85% 20%, rgba(226, 73, 43, 0.28), transparent 70%),
-      radial-gradient(50% 60% at 10% 90%, rgba(232, 179, 58, 0.16), transparent 70%);
-  }
-  .hero-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: center; }
-  .hero h1 { font: 400 clamp(64px, 11vw, 156px)/0.86 var(--serif); letter-spacing: -0.035em; margin: 0; }
-  .hero h1 em { font-style: italic; color: var(--turmeric); }
-  .hero h1 .deva-big {
-    display: block; font: 400 clamp(22px, 3.2vw, 44px)/1.3 var(--deva); letter-spacing: 0; color: var(--red);
-    margin-top: 0.12em;
-  }
-  .hero .pitch { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; max-width: 30ch; color: rgba(244, 236, 221, 0.82); margin: 0 0 28px; }
-  .hero .pitch strong { color: var(--cotton); font-weight: 600; }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 10px; font: 600 16px/1 var(--sans); text-decoration: none; cursor: pointer;
-    padding: 16px 22px; border-radius: 999px; border: 0; transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
-  }
-  .btn-hot { background: var(--red); color: #fff; box-shadow: 0 10px 30px -10px rgba(226, 73, 43, 0.8); }
-  .btn-hot:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -12px rgba(226, 73, 43, 0.9); }
-  .btn-ghost { color: var(--cotton); box-shadow: inset 0 0 0 1.5px rgba(244, 236, 221, 0.35); background: transparent; }
-  .btn-ghost:hover { box-shadow: inset 0 0 0 1.5px var(--cotton); }
-  .wave { display: block; width: 100%; height: clamp(140px, 18vw, 220px); margin-top: 56px; overflow: visible; }
-  .wave line {
-    stroke-width: 5px; stroke-linecap: round; stroke-dasharray: 9 7;
-    transform-box: fill-box; transform-origin: center; animation: breathe 2.6s ease-in-out infinite;
-    animation-delay: calc(var(--i) * -97ms);
-  }
-  .wave .a { stroke: var(--red); } .wave .b { stroke: var(--turmeric); } .wave .c { stroke: rgba(244, 236, 221, 0.75); }
-  @keyframes breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.45); } }
-  @media (prefers-reduced-motion: reduce) { .wave line { animation: none; } html { scroll-behavior: auto; } }
-  .stats {
-    display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(244, 236, 221, 0.14);
-    margin-top: -1px; position: relative;
-  }
-  .stat { padding: 26px 24px 30px; border-left: 1px dashed rgba(244, 236, 221, 0.18); }
-  .stat:first-child { border-left: 0; padding-left: 0; }
-  .stat b { display: block; font: 400 clamp(36px, 4vw, 52px)/1 var(--serif); color: var(--cotton); letter-spacing: -0.02em; }
-  .stat b small { font-size: 0.5em; color: var(--turmeric); margin-left: 4px; }
-  .stat span { display: block; font: 500 12px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: rgba(244, 236, 221, 0.6); margin-top: 10px; }
+  /* intro */
+  .intro { padding: 64px 0 36px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: end; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 5px 12px; margin-bottom: 18px; }
+  h1 { font-size: clamp(36px, 5.4vw, 56px); line-height: 1.06; letter-spacing: -0.025em; margin: 0 0 18px; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { font-size: 18.5px; color: var(--muted); margin: 0 0 26px; max-width: 34em; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { font: inherit; font-weight: 600; font-size: 15px; text-decoration: none; border-radius: 8px; padding: 11px 18px; border: 1px solid var(--line); color: var(--ink); background: var(--card); }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .fact b { display: block; font-size: 26px; line-height: 1.1; letter-spacing: -0.02em; }
+  .fact span { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
 
-  /* ------------------------------------------------------------ sections */
-  .section { padding: 104px 0; }
-  .section-head { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; margin-bottom: 44px; }
-  .section h2 { font: 400 clamp(44px, 6vw, 80px)/0.95 var(--serif); letter-spacing: -0.03em; margin: 0; color: var(--ink); }
-  .section h2 em { font-style: italic; color: var(--red); }
-  .section-head p { color: var(--muted); margin: 0; max-width: 46ch; justify-self: end; }
+  /* sections */
+  .sec { padding: 40px 0 8px; }
+  .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; flex-wrap: wrap; margin-bottom: 14px; }
+  h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; margin: 0; }
+  .sec-head p { color: var(--muted); margin: 0; font-size: 15px; max-width: 34em; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  p { margin: 0 0 12px; }
+  .note { font-size: 14px; color: var(--muted); }
 
-  /* ------------------------------------------------------------ studio */
-  .studio {
-    position: relative; background: var(--paper); border-radius: var(--radius);
-    box-shadow: 0 1px 0 rgba(22, 19, 58, 0.06), 0 30px 80px -40px rgba(22, 19, 58, 0.45);
-    outline: 2px dashed var(--line); outline-offset: -12px;
-  }
-  .studio-grid { display: grid; grid-template-columns: 1.15fr 1fr; }
-  .pane { padding: 40px; }
-  .pane + .pane { border-left: 1px dashed var(--line); }
-  .field { margin-bottom: 26px; }
-  .field:last-child { margin-bottom: 0; }
-  label, .label {
-    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
-    font: 600 12px/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); margin-bottom: 10px;
-  }
-  .hint { font: 400 13px/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--muted); }
-  label .hint { text-align: right; }
-  .field-note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+  /* demo */
+  .demo-grid { display: grid; grid-template-columns: 1.15fr 1fr; }
+  .pane { padding: 22px; }
+  .pane + .pane { border-left: 1px solid var(--line); }
+  .row { margin-bottom: 18px; }
+  .row:last-child { margin-bottom: 0; }
+  label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; margin-bottom: 6px; }
+  .hint { font-weight: 400; color: var(--muted); font-size: 13.5px; text-align: right; }
   textarea, select, input[type=file] {
-    width: 100%; font: inherit; color: var(--text); background: #fff;
-    border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%; font: inherit; color: inherit; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
   }
-  textarea:focus, select:focus, input[type=file]:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(22, 19, 58, 0.1); }
-  #text { font: 400 clamp(22px, 2.2vw, 28px)/1.35 var(--serif); min-height: 190px; resize: vertical; padding: 18px 20px; letter-spacing: -0.005em; }
-  #text:lang(hi) { font-family: var(--serif); }
-  #ref-text { min-height: 72px; resize: vertical; font-size: 15px; }
-  select {
-    appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 44px; font-weight: 500;
-    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2316133a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;
-  }
-  input[type=file] { padding: 10px; font-size: 14px; color: var(--muted); }
-  input[type=file]::file-selector-button {
-    font: 600 14px var(--sans); color: var(--cotton); background: var(--ink); border: 0; border-radius: 8px;
-    padding: 8px 14px; margin-right: 12px; cursor: pointer;
-  }
-  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  textarea:focus, select:focus, input[type=file]:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  #text { resize: vertical; min-height: 150px; font-size: 19px; line-height: 1.5; }
+  #ref-text { resize: vertical; min-height: 64px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .examples button {
-    font: 500 14px/1 var(--sans); color: var(--ink); background: transparent; cursor: pointer;
-    border: 1.5px dashed rgba(22, 19, 58, 0.3); border-radius: 999px; padding: 9px 14px; transition: all 0.15s;
+    font: inherit; font-size: 14px; color: inherit; background: none; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
   }
-  .examples button:hover { border-style: solid; border-color: var(--red); color: var(--red); background: rgba(226, 73, 43, 0.06); }
-  .examples button:active { transform: scale(0.97); }
-  audio { width: 100%; height: 44px; display: block; border-radius: 999px; }
-  #ref-player { margin-top: 12px; }
-  audio::-webkit-media-controls-panel { background: var(--cotton-2); }
-
-  .knobs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding-top: 22px; border-top: 1px dashed var(--line); }
-  .knobs label { flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 8px; }
-  .knobs label span:not(.hint) { font: 600 22px/1 var(--serif); letter-spacing: 0; text-transform: none; color: var(--red); }
-  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: transparent; cursor: pointer; }
-  input[type=range]::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 10px); }
-  input[type=range]::-moz-range-track { height: 3px; background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 10px); }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7.5px; border-radius: 50%; background: var(--red); border: 3px solid var(--paper); box-shadow: 0 0 0 1.5px var(--red); }
-  input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--red); border: 3px solid var(--paper); box-shadow: 0 0 0 1.5px var(--red); }
-  input[type=range]:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
-
-  .deck {
-    display: grid; grid-template-columns: auto 1fr; gap: 24px 28px; align-items: center;
-    padding: 28px 40px 32px; background: var(--ink); color: var(--cotton); border-radius: 0 0 var(--radius) var(--radius);
-  }
-  #generate {
-    font: 600 18px/1 var(--sans); color: #fff; background: var(--red); cursor: pointer; border: 0; border-radius: 999px;
-    padding: 20px 34px 20px 26px; display: inline-flex; align-items: center; gap: 12px;
-    box-shadow: 0 12px 30px -10px rgba(226, 73, 43, 0.9); transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
-  }
-  #generate::before {
-    content: ""; width: 0; height: 0; border-left: 13px solid currentColor; border-top: 8px solid transparent; border-bottom: 8px solid transparent;
-  }
-  #generate:not(:disabled):hover { transform: translateY(-2px) scale(1.02); }
-  #generate:disabled { opacity: 0.45; cursor: progress; box-shadow: none; }
-  .readout { min-width: 0; }
-  #status { font: 500 14px/1.5 var(--mono); color: rgba(244, 236, 221, 0.85); margin: 0; min-height: 21px; display: flex; gap: 10px; align-items: baseline; }
-  #status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--turmeric); box-shadow: 0 0 0 4px rgba(232, 179, 58, 0.2); animation: pulse 1.4s ease-in-out infinite; transform: translateY(-1px); }
-  main:has(#generate:not(:disabled)) #status::before { background: #6fd39f; box-shadow: 0 0 0 4px rgba(111, 211, 159, 0.2); animation: none; }
-  @keyframes pulse { 50% { opacity: 0.35; } }
-  progress {
-    -webkit-appearance: none; appearance: none; width: 100%; height: 4px; margin-top: 12px; border: 0; border-radius: 4px;
-    background: rgba(244, 236, 221, 0.15); color: var(--turmeric); overflow: hidden;
-  }
-  progress::-webkit-progress-bar { background: rgba(244, 236, 221, 0.15); }
-  progress::-webkit-progress-value { background: linear-gradient(90deg, var(--red), var(--turmeric)); transition: width 0.2s; }
-  progress::-moz-progress-bar { background: linear-gradient(90deg, var(--red), var(--turmeric)); }
-  #result { grid-column: 1 / -1; display: flex; gap: 16px; align-items: center; padding-top: 22px; border-top: 1px dashed rgba(244, 236, 221, 0.2); }
-  #result audio { flex: 1; }
-  #result audio::-webkit-media-controls-panel { background: var(--cotton); }
-  #result p { margin: 0; }
-  #download {
-    font: 600 14px/1 var(--sans); color: var(--ink); background: var(--turmeric); text-decoration: none;
-    padding: 14px 18px; border-radius: 999px; white-space: nowrap; display: inline-block;
-  }
-  .privacy { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 22px; font: 500 13px/1.4 var(--mono); color: var(--muted); }
-  .privacy span::before { content: "✕ "; color: var(--red); }
-  .privacy span:first-child::before { content: "● "; color: var(--green); }
-
-  /* ------------------------------------------------------------ compare */
-  .compare { background: var(--ink); color: var(--cotton); }
-  .compare h2 { color: var(--cotton); }
-  .compare h2 em { color: var(--turmeric); }
-  .compare .eyebrow { color: var(--turmeric); }
-  .compare .section-head p { color: rgba(244, 236, 221, 0.7); }
-  .callouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
-  .callout { border: 1.5px dashed rgba(244, 236, 221, 0.22); border-radius: var(--radius); padding: 24px; }
-  .callout b { display: block; font: 400 56px/1 var(--serif); color: var(--turmeric); letter-spacing: -0.02em; }
-  .callout p { margin: 10px 0 0; color: rgba(244, 236, 221, 0.75); font-size: 15px; }
-  .table-card { background: var(--paper); color: var(--text); border-radius: var(--radius); padding: 8px 28px 20px; }
-  .scroll { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 760px; }
-  th, td { text-align: left; padding: 16px 12px 16px 0; border-bottom: 1px dashed var(--line); vertical-align: top; }
-  thead th { font: 600 11px/1.35 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding-top: 22px; }
-  tbody td:first-child { font-weight: 600; color: var(--ink); }
-  tbody td a { text-decoration: none; border-bottom: 1.5px dashed currentColor; }
-  td.num, th.num { text-align: right; font: 500 15px var(--mono); font-variant-numeric: tabular-nums; padding-left: 12px; }
-  thead th.num { font-size: 11px; }
-  td .sub { color: var(--muted); font: 400 13px/1.4 var(--sans); margin-top: 4px; }
-  tbody tr:first-child td { background: rgba(232, 179, 58, 0.18); }
-  tbody tr:first-child td:first-child { box-shadow: inset 4px 0 0 var(--red); padding-left: 14px; }
-  tbody tr:last-child td { border-bottom: 0; }
-  .method { font-size: 14px; color: rgba(244, 236, 221, 0.62); margin: 20px 0 0; max-width: 90ch; }
-  .method strong { color: var(--cotton); }
-  #bench-clips { margin-top: 48px; }
-  #bench-clips h3 { font: 400 36px/1 var(--serif); margin: 0 0 18px; }
-  details { border-top: 1px dashed rgba(244, 236, 221, 0.25); }
-  details:last-child { border-bottom: 1px dashed rgba(244, 236, 221, 0.25); }
-  summary {
-    cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center;
-    font: 400 30px/1 var(--serif); padding: 24px 0; transition: color 0.15s;
-  }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; font: 400 30px/1 var(--mono); color: var(--turmeric); transition: transform 0.2s; }
-  details[open] summary::after { transform: rotate(45deg); }
-  summary:hover { color: var(--turmeric); }
-  .clip { padding: 22px 0 26px; border-top: 1px solid rgba(244, 236, 221, 0.08); }
-  .clip-text { font: 400 24px/1.35 var(--serif); margin-bottom: 16px; color: var(--cotton); }
-  .clip-text::before { content: "“"; color: var(--red); }
-  .clip-text::after { content: "”"; color: var(--red); }
-  .takes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-  .take { font: 400 12px/1.4 var(--mono); color: rgba(244, 236, 221, 0.6); background: rgba(244, 236, 221, 0.05); border-radius: 12px; padding: 14px; }
-  .take:first-child { background: rgba(232, 179, 58, 0.12); }
-  .take:nth-child(2) { box-shadow: inset 0 0 0 1.5px var(--red); }
-  .take strong { color: var(--cotton); display: block; font: 600 14px/1.3 var(--sans); margin-bottom: 4px; }
-  .take audio { margin-top: 10px; height: 36px; }
-  .take audio::-webkit-media-controls-panel { background: var(--cotton); }
-
-  /* ------------------------------------------------------------ about */
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .card { background: var(--paper); border-radius: var(--radius); padding: 30px; position: relative; outline: 1.5px dashed var(--line); outline-offset: -8px; }
-  .card .num-tag { font: 600 12px var(--mono); color: var(--red); letter-spacing: 0.1em; }
-  .card h3 { font: 400 32px/1.05 var(--serif); color: var(--ink); margin: 14px 0 12px; }
-  .card p { margin: 0 0 10px; color: var(--muted); font-size: 15.5px; }
-  .card p:last-child { margin-bottom: 0; }
-  .card a { color: var(--ink); text-decoration-color: var(--red); text-underline-offset: 3px; }
-  .credits { font-size: 13.5px; color: var(--muted); margin-top: 28px; max-width: 90ch; }
-
-  footer.foot { background: var(--ink); color: rgba(244, 236, 221, 0.7); padding: 56px 0 40px; overflow: hidden; }
-  .foot-grid { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
-  .foot .big { font: 400 clamp(80px, 16vw, 220px)/0.8 var(--deva); color: var(--cotton); opacity: 0.95; margin: 0; }
-  .foot .big span { color: var(--red); }
-  .foot nav { display: flex; flex-direction: column; gap: 8px; text-align: right; font-size: 15px; }
-  .foot nav a { text-decoration: none; }
-  .foot nav a:hover { color: var(--turmeric); }
-  .foot small { display: block; margin-top: 24px; font: 400 12px var(--mono); opacity: 0.6; }
-
-  /* ------------------------------------------------------------ responsive */
-  @media (max-width: 960px) {
-    .hero-grid, .section-head, .studio-grid { grid-template-columns: 1fr; }
-    .section-head p { justify-self: start; }
-    .pane + .pane { border-left: 0; border-top: 1px dashed var(--line); }
-    .cards, .callouts { grid-template-columns: 1fr; }
-    .stats { grid-template-columns: repeat(2, 1fr); }
-    .stat:nth-child(3) { border-left: 0; padding-left: 0; }
-    .stat:nth-child(n+3) { border-top: 1px dashed rgba(244, 236, 221, 0.18); }
-  }
-  @media (max-width: 640px) {
-    .wrap { padding: 0 18px; }
-    .nav a.link { display: none; }
-    .hero { padding-top: 48px; }
-    .section { padding: 72px 0; }
-    .pane, .deck { padding: 26px 22px; }
-    .studio { outline-offset: -7px; }
-    .knobs { grid-template-columns: 1fr; }
-    .deck { grid-template-columns: 1fr; }
-    #generate { width: 100%; justify-content: center; }
-    #result { flex-direction: column; align-items: stretch; }
-    #download { text-align: center; }
-    .table-card { padding: 4px 16px 14px; }
-    .foot nav { text-align: left; }
-  }
-
-  /* ------------------------------------------------------------ v3 additions */
-  .hero { padding-top: 88px; }
-  .hero h1 { font-size: clamp(64px, 10vw, 140px); }
-  .samples { margin-top: 30px; border-top: 1px dashed rgba(244, 236, 221, 0.22); padding-top: 22px; }
-  .samples .lbl { font: 600 11px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(244, 236, 221, 0.55); margin: 0 0 12px; }
-  .sample { display: grid; grid-template-columns: 1fr; gap: 6px; margin-bottom: 14px; }
-  .sample q { font: 400 19px/1.35 var(--serif); color: var(--cotton); quotes: "“" "”"; }
-  .sample q::before, .sample q::after { color: var(--red); }
-  .sample audio { height: 36px; }
-  .sample audio::-webkit-media-controls-panel { background: var(--cotton); }
-  .sample small { font: 500 11.5px/1.3 var(--mono); color: rgba(244, 236, 221, 0.5); }
-
-  .tips { margin-top: 26px; padding: 18px 20px; border-radius: 14px; background: var(--cotton); border: 1.5px dashed var(--line); }
-  .tips p { font: 600 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); margin: 0 0 12px; }
-  .tips ul { margin: 0; padding: 0; list-style: none; font-size: 14.5px; color: var(--muted); }
-  .tips li { padding-left: 22px; position: relative; margin-bottom: 8px; }
+  .examples button:hover { border-color: var(--accent); color: var(--accent); }
+  .tips { margin: 18px 0 0; padding: 14px 16px; background: var(--soft); border-radius: 10px; font-size: 14px; color: var(--muted); }
+  .tips ul { margin: 0; padding-left: 18px; }
+  .tips li { margin-bottom: 4px; }
   .tips li:last-child { margin-bottom: 0; }
-  .tips li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 12px; height: 2px; background: repeating-linear-gradient(90deg, var(--red) 0 4px, transparent 4px 7px); }
-  .tips b { color: var(--text); font-weight: 600; }
+  .tips b { color: var(--ink); }
+  .sliders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .sliders label { font-weight: 500; font-size: 14px; color: var(--muted); }
+  .sliders label span { color: var(--ink); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  audio { width: 100%; margin-top: 8px; display: block; }
+  .run { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 22px; border-top: 1px solid var(--line); background: var(--soft); border-radius: 0 0 12px 12px; }
+  #generate {
+    font: inherit; font-weight: 600; color: var(--on-accent); background: var(--accent); cursor: pointer;
+    border: 0; border-radius: 8px; padding: 12px 28px;
+  }
+  #generate:hover:not(:disabled) { filter: brightness(1.08); }
+  #generate:disabled { opacity: 0.5; cursor: default; }
+  .readout { flex: 1; min-width: 200px; }
+  #status { color: var(--muted); margin: 0; min-height: 24px; }
+  progress { width: 100%; height: 6px; margin-top: 6px; accent-color: var(--accent); display: block; }
+  #result { flex-basis: 100%; display: flex; align-items: center; gap: 14px; }
+  #result audio { flex: 1; margin: 0; }
+  #result p { margin: 0; }
+  .private { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
 
-  .how { background: var(--cotton-2); }
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; position: relative; }
-  .steps::before { content: ""; position: absolute; left: 6%; right: 6%; top: 27px; height: 3px; background: repeating-linear-gradient(90deg, var(--red) 0 10px, transparent 10px 18px); opacity: 0.7; }
-  .step { padding: 0 28px 0 0; position: relative; }
-  .step .dot { width: 56px; height: 56px; border-radius: 50%; background: var(--ink); color: var(--turmeric); display: grid; place-items: center; font: 400 26px/1 var(--serif); position: relative; box-shadow: 0 0 0 6px var(--cotton-2); }
-  .step h3 { font: 400 32px/1.05 var(--serif); color: var(--ink); margin: 22px 0 10px; letter-spacing: -0.01em; }
-  .step p { color: var(--muted); margin: 0; font-size: 15.5px; }
-  .step code { font: 500 13px var(--mono); background: var(--paper); padding: 1px 6px; border-radius: 5px; color: var(--ink); }
-  .proof { margin-top: 44px; padding: 20px 24px; border-radius: 14px; background: var(--paper); border: 1.5px dashed var(--line); display: flex; gap: 18px; align-items: center; color: var(--muted); font-size: 15.5px; }
-  .proof b { font: 400 40px/1 var(--serif); color: var(--red); white-space: nowrap; }
+  /* how it works */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .step { padding: 20px; }
+  .step .num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+  .step h3 { font-size: 17px; margin: 0 0 6px; }
+  .step p { color: var(--muted); font-size: 14.5px; margin: 0; }
 
-  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
-  .meter { border: 1.5px dashed rgba(244, 236, 221, 0.22); border-radius: var(--radius); padding: 24px 24px 20px; }
-  .meter h3 { font: 400 26px/1.1 var(--serif); margin: 0 0 4px; color: var(--cotton); }
-  .meter .note { font: 500 11.5px/1.4 var(--mono); letter-spacing: 0.04em; color: rgba(244, 236, 221, 0.5); margin: 0 0 20px; }
-  .mbar { display: grid; grid-template-columns: 92px 1fr 52px; align-items: center; gap: 10px; margin-bottom: 11px; font-size: 13.5px; color: rgba(244, 236, 221, 0.62); }
-  .mbar:last-child { margin-bottom: 0; }
-  .mbar .track { display: block; height: 8px; position: relative; }
-  .mbar .track::before { content: ""; position: absolute; inset: 3px 0; background: rgba(244, 236, 221, 0.1); border-radius: 2px; }
-  .mbar .fill { display: block; position: relative; height: 100%; width: var(--w); min-width: 4px; border-radius: 4px; background: repeating-linear-gradient(90deg, rgba(244, 236, 221, 0.55) 0 8px, transparent 8px 12px); }
-  .mbar b { font: 500 13px var(--mono); color: var(--cotton); text-align: right; font-weight: 500; }
-  .mbar.us { color: var(--cotton); font-weight: 600; }
-  .mbar.us .fill { background: repeating-linear-gradient(90deg, var(--turmeric) 0 8px, transparent 8px 12px); }
-  .mbar.us b { color: var(--turmeric); }
-  .findings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 36px 0 0; }
-  .findings div { border-top: 3px solid transparent; border-image: repeating-linear-gradient(90deg, var(--red) 0 10px, transparent 10px 18px) 3; padding-top: 16px; }
-  .findings h4 { font: 400 22px/1.15 var(--serif); color: var(--cotton); margin: 0 0 8px; }
-  .findings p { margin: 0; font-size: 14.5px; color: rgba(244, 236, 221, 0.7); }
+  /* benchmark */
+  .bench-card { padding: 6px 20px 14px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 720px; }
+  th, td { text-align: left; padding: 10px 10px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; padding-left: 10px; }
+  td .sub { color: var(--muted); font-size: 13px; }
+  tbody tr:first-child td { background: var(--accent-soft); }
+  tbody tr:first-child td:first-child { padding-left: 10px; box-shadow: inset 3px 0 0 var(--accent); }
+  tbody tr:last-child td { border-bottom: 0; }
+  .findings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .finding { padding: 16px 18px; }
+  .finding b { display: block; font-size: 24px; color: var(--accent); letter-spacing: -0.01em; }
+  .finding p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+  .method { margin-top: 12px; }
+  .clips-card { margin-top: 12px; padding: 4px 20px; }
+  .clips-card > h3 { font-size: 17px; margin: 16px 0 4px; }
+  details { border-top: 1px solid var(--line); padding: 10px 0; }
+  #bench-clips > details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  .clip { padding: 14px 0; border-top: 1px dashed var(--line); }
+  .clip:first-of-type { border-top: 0; }
+  .clip-text { margin-bottom: 8px; }
+  .takes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; }
+  .take { font-size: 14px; color: var(--muted); }
+  .take strong { color: var(--ink); display: block; }
+  .take audio { margin-top: 4px; height: 36px; }
 
-  .cite { margin-top: 48px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; align-items: start; }
-  .cite h3 { font: 400 32px/1.05 var(--serif); color: var(--ink); margin: 0 0 10px; }
-  .cite p { color: var(--muted); margin: 0; font-size: 15.5px; }
-  .cite pre { margin: 0; font: 400 13.5px/1.65 var(--mono); color: var(--cotton); background: var(--ink); border-radius: var(--radius); padding: 22px 24px; overflow-x: auto; }
-  .cite pre span { color: var(--turmeric); }
+  /* about */
+  .about { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .about .card { padding: 20px; }
+  .about h3 { font-size: 17px; margin: 0 0 6px; }
+  .about p { color: var(--muted); font-size: 14.5px; margin: 0 0 8px; }
+  .about p:last-child { margin-bottom: 0; }
+  pre { margin: 12px 0 0; font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; overflow-x: auto; color: var(--muted); }
 
-  @media (max-width: 960px) {
-    .steps, .meters, .findings, .cite { grid-template-columns: 1fr; }
-    .steps { gap: 36px; } .steps::before { display: none; }
+  footer { margin-top: 56px; border-top: 1px solid var(--line); padding: 22px 0 40px; font-size: 14px; color: var(--muted); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .intro, .demo-grid, .steps, .findings, .about { grid-template-columns: 1fr; }
+    .intro { gap: 28px; padding-top: 44px; }
+    .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
+    .top a.nav { display: none; }
+  }
+  @media (max-width: 520px) {
+    .sliders { grid-template-columns: 1fr; gap: 4px; }
+    #generate { width: 100%; }
+    #result { flex-direction: column; align-items: stretch; }
+    .pane, .run { padding: 18px; }
   }
 </style>
 </head>
 <body>
 <main>
-  <header class="nav">
+  <header class="top">
     <div class="wrap">
-      <a class="brand" href="#top" aria-label="Kantha home"><span class="deva" lang="hi">कण्ठ</span><span class="latin">Kantha</span></a>
-      <a class="link" href="#demo">Demo</a>
-      <a class="link" href="#how">How it works</a>
-      <a class="link" href="#compare">Benchmark</a>
-      <a class="link" href="#about">About</a>
-      <a class="pill" href="https://github.com/saurav-shakya/Kantha">GitHub ↗</a>
+      <a class="logo" href="#top">Kantha <span lang="hi">कण्ठ</span></a>
+      <a class="nav" href="#demo">Demo</a>
+      <a class="nav" href="#how">How it works</a>
+      <a class="nav" href="#benchmark-section">Benchmark</a>
+      <a class="nav" href="#about">About</a>
+      <a class="gh" href="https://github.com/saurav-shakya/Kantha">GitHub</a>
     </div>
   </header>
 
-  <section class="hero" id="top">
-    <div class="wrap">
-      <div class="hero-grid">
-        <h1>Any voice,<br><em>your</em> words.<span class="deva-big" lang="hi">कण्ठ · the throat that speaks</span></h1>
-        <div>
-          <p class="eyebrow" style="color: var(--turmeric)">Open voice cloning for India</p>
-          <p class="pitch">Type in <strong>Hindi, Hinglish or Indian English</strong>. Give it a few seconds of someone's voice.
-            Kantha speaks your words in that voice, <strong>right here in your browser.</strong></p>
-          <div class="cta">
-            <a class="btn btn-hot" href="#demo">Try it now <span aria-hidden="true">↓</span></a>
-            <a class="btn btn-ghost" href="#compare">See the benchmark</a>
-          </div>
-          <div class="samples">
-            <p class="lbl">Hear it first · real Kantha output</p>
-            <div class="sample"><q lang="hi">नमस्ते, आप कैसे हैं? मुझे आपसे मिलकर बहुत खुशी हुई।</q>
-              <audio controls preload="none" src="bench/audio/ours/hi_00.mp3"></audio></div>
-            <div class="sample"><q>Good morning, thank you for calling. How may I help you today?</q>
-              <audio controls preload="none" src="bench/audio/ours/en_in_00.mp3"></audio></div>
-          </div>
+  <div class="wrap">
+    <section class="intro" id="top">
+      <div>
+        <span class="badge">Open model · runs in your browser</span>
+        <h1>Clone a voice. Speak <em>Hindi, Hinglish</em> and Indian English.</h1>
+        <p class="lede">Type some text, pick a voice, and Kantha speaks it in that voice. It runs entirely in this page: the first
+          visit downloads about 100 MB, and nothing you type or upload leaves your device.</p>
+        <div class="actions">
+          <a class="btn primary" href="#demo">Try the demo</a>
+          <a class="btn" href="#benchmark-section">See the benchmark</a>
+          <a class="btn" href="https://github.com/saurav-shakya/Voice-model">Model code</a>
         </div>
       </div>
-      <svg class="wave" viewBox="0 0 1024 220" aria-hidden="true" preserveAspectRatio="none"><line class="a" x1="8" x2="8" y1="102" y2="118" style="--i:0"/><line class="a" x1="24" x2="24" y1="96" y2="124" style="--i:1"/><line class="c" x1="40" x2="40" y1="86" y2="134" style="--i:2"/><line class="a" x1="56" x2="56" y1="85" y2="135" style="--i:3"/><line class="b" x1="72" x2="72" y1="83" y2="137" style="--i:4"/><line class="a" x1="88" x2="88" y1="85" y2="135" style="--i:5"/><line class="a" x1="104" x2="104" y1="87" y2="133" style="--i:6"/><line class="a" x1="120" x2="120" y1="91" y2="129" style="--i:7"/><line class="c" x1="136" x2="136" y1="73" y2="147" style="--i:8"/><line class="a" x1="152" x2="152" y1="68" y2="152" style="--i:9"/><line class="a" x1="168" x2="168" y1="61" y2="159" style="--i:10"/><line class="a" x1="184" x2="184" y1="71" y2="149" style="--i:11"/><line class="a" x1="200" x2="200" y1="88" y2="132" style="--i:12"/><line class="b" x1="216" x2="216" y1="76" y2="144" style="--i:13"/><line class="c" x1="232" x2="232" y1="75" y2="145" style="--i:14"/><line class="a" x1="248" x2="248" y1="68" y2="152" style="--i:15"/><line class="a" x1="264" x2="264" y1="79" y2="141" style="--i:16"/><line class="a" x1="280" x2="280" y1="72" y2="148" style="--i:17"/><line class="a" x1="296" x2="296" y1="36" y2="184" style="--i:18"/><line class="b" x1="312" x2="312" y1="35" y2="185" style="--i:19"/><line class="a" x1="328" x2="328" y1="25" y2="195" style="--i:20"/><line class="a" x1="344" x2="344" y1="17" y2="203" style="--i:21"/><line class="b" x1="360" x2="360" y1="54" y2="166" style="--i:22"/><line class="c" x1="376" x2="376" y1="69" y2="151" style="--i:23"/><line class="a" x1="392" x2="392" y1="55" y2="165" style="--i:24"/><line class="a" x1="408" x2="408" y1="26" y2="194" style="--i:25"/><line class="c" x1="424" x2="424" y1="37" y2="183" style="--i:26"/><line class="a" x1="440" x2="440" y1="50" y2="170" style="--i:27"/><line class="b" x1="456" x2="456" y1="63" y2="157" style="--i:28"/><line class="c" x1="472" x2="472" y1="60" y2="160" style="--i:29"/><line class="a" x1="488" x2="488" y1="62" y2="158" style="--i:30"/><line class="b" x1="504" x2="504" y1="57" y2="163" style="--i:31"/><line class="c" x1="520" x2="520" y1="62" y2="158" style="--i:32"/><line class="a" x1="536" x2="536" y1="68" y2="152" style="--i:33"/><line class="b" x1="552" x2="552" y1="57" y2="163" style="--i:34"/><line class="c" x1="568" x2="568" y1="54" y2="166" style="--i:35"/><line class="a" x1="584" x2="584" y1="19" y2="201" style="--i:36"/><line class="a" x1="600" x2="600" y1="10" y2="210" style="--i:37"/><line class="c" x1="616" x2="616" y1="36" y2="184" style="--i:38"/><line class="a" x1="632" x2="632" y1="65" y2="155" style="--i:39"/><line class="a" x1="648" x2="648" y1="82" y2="138" style="--i:40"/><line class="c" x1="664" x2="664" y1="66" y2="154" style="--i:41"/><line class="a" x1="680" x2="680" y1="50" y2="170" style="--i:42"/><line class="b" x1="696" x2="696" y1="35" y2="185" style="--i:43"/><line class="c" x1="712" x2="712" y1="51" y2="169" style="--i:44"/><line class="a" x1="728" x2="728" y1="47" y2="173" style="--i:45"/><line class="b" x1="744" x2="744" y1="58" y2="162" style="--i:46"/><line class="c" x1="760" x2="760" y1="84" y2="136" style="--i:47"/><line class="a" x1="776" x2="776" y1="76" y2="144" style="--i:48"/><line class="a" x1="792" x2="792" y1="65" y2="155" style="--i:49"/><line class="a" x1="808" x2="808" y1="86" y2="134" style="--i:50"/><line class="a" x1="824" x2="824" y1="82" y2="138" style="--i:51"/><line class="a" x1="840" x2="840" y1="65" y2="155" style="--i:52"/><line class="c" x1="856" x2="856" y1="73" y2="147" style="--i:53"/><line class="a" x1="872" x2="872" y1="65" y2="155" style="--i:54"/><line class="b" x1="888" x2="888" y1="60" y2="160" style="--i:55"/><line class="c" x1="904" x2="904" y1="82" y2="138" style="--i:56"/><line class="a" x1="920" x2="920" y1="88" y2="132" style="--i:57"/><line class="b" x1="936" x2="936" y1="75" y2="145" style="--i:58"/><line class="c" x1="952" x2="952" y1="71" y2="149" style="--i:59"/><line class="a" x1="968" x2="968" y1="81" y2="139" style="--i:60"/><line class="b" x1="984" x2="984" y1="91" y2="129" style="--i:61"/><line class="a" x1="1000" x2="1000" y1="100" y2="120" style="--i:62"/><line class="a" x1="1016" x2="1016" y1="102" y2="118" style="--i:63"/></svg>
-      <div class="stats">
-        <div class="stat"><b>8.6<small>M</small></b><span>parameters, small enough for any laptop</span></div>
-        <div class="stat"><b>7.3<small>×</small></b><span>faster than real time on a CPU</span></div>
-        <div class="stat"><b>3<small>in 1</small></b><span>Hindi, Hinglish and Indian English, one model</span></div>
-        <div class="stat"><b>0<small>bytes</small></b><span>of your text or voice leave this device</span></div>
+      <div class="facts">
+        <div class="fact"><b>8.6M</b><span>parameters</span></div>
+        <div class="fact"><b>7.3×</b><span>faster than real time on a CPU</span></div>
+        <div class="fact"><b>34 h</b><span>of open training speech</span></div>
+        <div class="fact"><b>0</b><span>servers: it all runs on your device</span></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section" id="demo">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Live demo</p>
-          <h2>Write it.<br>Hear it <em>said.</em></h2>
-        </div>
-        <p>The model loads into this page once (about 100 MB), then runs on your own processor. Nothing you type or upload is sent anywhere.</p>
+    <section class="sec" id="demo">
+      <div class="sec-head">
+        <h2>Try it</h2>
+        <p>Pick an example or type your own text, in Devanagari, Roman script or a mix.</p>
       </div>
-
-      <div class="studio">
-        <div class="studio-grid">
+      <div class="card">
+        <div class="demo-grid">
           <div class="pane">
-            <div class="field">
-              <label for="text">Your words <span class="hint">Devanagari, Roman or both</span></label>
+            <div class="row">
+              <label for="text">Text to speak <span class="hint">Devanagari, Roman or both</span></label>
               <textarea id="text" lang="hi">Kal subah 10 baje meeting hai, please time pe aa jaana.</textarea>
               <div class="examples">
                 <button type="button" data-example="नमस्ते, आप कैसे हैं? मुझे आपसे मिलकर बहुत खुशी हुई।">Hindi</button>
                 <button type="button" data-example="Kal subah 10 baje meeting hai, please time pe aa jaana.">Hinglish (Roman)</button>
                 <button type="button" data-example="मैंने आज office में presentation दी और सबको बहुत पसंद आई।">Hinglish (mixed script)</button>
                 <button type="button" data-example="The train to Bengaluru leaves at 6:45 in the evening from platform 3.">Indian English</button>
-                <button type="button" data-example="इस महीने का बिल ₹2,45,000 है।">Numbers and ₹</button>
+                <button type="button" data-example="इस महीने का बिल ₹2,45,000 है।">Numbers</button>
               </div>
             </div>
             <div class="tips">
-              <p>Good to know</p>
               <ul>
-                <li><b>Mix scripts freely.</b> Roman, Devanagari and English can sit in the same sentence.</li>
-                <li><b>Numbers are read out.</b> Times, amounts and ₹ are expanded into words first.</li>
-                <li><b>Long text is fine.</b> It is split into sentences and spoken one after another.</li>
-                <li><b>Your own voice.</b> Pick "Upload" in the voice list and add 5 to 12 seconds of clear speech.</li>
+                <li><b>Mix scripts freely:</b> Roman, Devanagari and English can share a sentence.</li>
+                <li><b>Numbers are read out:</b> times, amounts and ₹ become words.</li>
+                <li><b>Long text works:</b> it is split into sentences and spoken in turn.</li>
               </ul>
             </div>
           </div>
           <div class="pane">
-            <div class="field">
+            <div class="row">
               <label for="voice">Voice to clone</label>
               <select id="voice"></select>
               <audio id="ref-player" controls hidden></audio>
             </div>
-            <div class="field" id="upload-row" hidden>
-              <label for="upload">Your recording <span class="hint">5 to 12 seconds, one clear speaker</span></label>
+            <div class="row" id="upload-row" hidden>
+              <label for="upload">Your recording <span class="hint">5 to 12 seconds of clear speech, one speaker</span></label>
               <input type="file" id="upload" accept="audio/*">
             </div>
-            <div class="field" id="ref-text-row">
-              <label for="ref-text">What the recording says <span class="hint">optional</span></label>
+            <div class="row" id="ref-text-row">
+              <label for="ref-text">What the reference recording says <span class="hint">optional</span></label>
               <textarea id="ref-text" lang="hi"></textarea>
-              <p class="field-note">Leave it empty for the faster mode. Fill it in and the model continues straight on from the recording.</p>
+              <p class="note" style="margin: 6px 0 0">Leave empty for the faster mode. With it, the model continues from the recording itself.</p>
             </div>
-            <div class="field knobs">
+            <div class="row sliders">
               <div><label for="steps">Steps <span id="steps-value"></span></label>
                 <input type="range" id="steps" min="4" max="32" step="1" value="16"></div>
               <div><label for="guidance">Guidance <span id="guidance-value"></span></label>
@@ -475,7 +256,7 @@
             </div>
           </div>
         </div>
-        <div class="deck">
+        <div class="run">
           <button type="button" id="generate" disabled>Speak</button>
           <div class="readout">
             <p id="status" role="status">Starting</p>
@@ -483,135 +264,78 @@
           </div>
           <div id="result" hidden>
             <audio id="player" controls></audio>
-            <p><a id="download" download="kantha.wav">Download .wav</a></p>
+            <p><a id="download" download="kantha.wav">Download the audio</a></p>
           </div>
         </div>
       </div>
-      <div class="privacy"><span>Runs on your device</span><span>No server</span><span>No GPU</span><span>No sign-up</span></div>
-    </div>
-  </section>
+      <p class="private">Nothing is uploaded. Only clone a voice you have permission to use.</p>
+    </section>
 
-  <section class="section how" id="how">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">How it works</p>
-          <h2>A whole voice model,<br><em>in one tab.</em></h2>
-        </div>
-        <p>The same pipeline as the Python inference code, rebuilt for the browser. Nothing runs on a server.</p>
+    <section class="sec" id="how">
+      <div class="sec-head">
+        <h2>How it works</h2>
+        <p>The same pipeline as the Python code, rebuilt for the browser. Its output matches PyTorch to within 0.002.</p>
       </div>
       <div class="steps">
-        <div class="step"><span class="dot">1</span><h3>Read the text</h3>
-          <p>The model's own Python text code runs under Pyodide, so numbers, ₹, Roman Hinglish and Devanagari are handled exactly as in training.</p></div>
-        <div class="step"><span class="dot">2</span><h3>Run the networks</h3>
-          <p>Five small ONNX graphs (text, style, decoder, mel, vocoder) run on WebAssembly with <code>onnxruntime-web</code>, on several CPU threads.</p></div>
-        <div class="step"><span class="dot">3</span><h3>Make the sound</h3>
-          <p>Euler sampling with guidance predicts a spectrogram, and the Vocos vocoder turns it into 24 kHz audio you can play or download.</p></div>
+        <div class="card step"><span class="num">1</span><h3>Text</h3>
+          <p>The model's own Python text code runs under Pyodide, so numbers, Roman Hinglish and Devanagari are handled exactly as in training.</p></div>
+        <div class="card step"><span class="num">2</span><h3>Networks</h3>
+          <p>Five small ONNX graphs (text, style, decoder, mel and vocoder) run on WebAssembly with onnxruntime-web.</p></div>
+        <div class="card step"><span class="num">3</span><h3>Audio</h3>
+          <p>Euler sampling with guidance predicts a spectrogram, and the Vocos vocoder turns it into 24 kHz audio.</p></div>
       </div>
-      <div class="proof"><b>±0.002</b><span>The browser output matches PyTorch to within 0.002 on a scale of −1 to 1, checked by feeding both the same starting noise.</span></div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section compare" id="compare">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Listen and compare</p>
-          <h2>Tiny model.<br><em>Honest</em> numbers.</h2>
-        </div>
-        <p>The same 40 sentences and the same reference voices, given to Kantha and to three open-weight models up to 58 times its size. Bigger models still sound better; Kantha is the one that fits in a browser.</p>
+    <section class="sec" id="benchmark-section">
+      <div class="sec-head">
+        <h2>Listen and compare</h2>
+        <p>The same 40 sentences and reference voices, given to Kantha and to open-weight models up to 58 times its size.</p>
       </div>
-      <div class="meters">
-        <div class="meter"><h3>Model size</h3><p class="note">PARAMETERS · SMALLER IS LIGHTER</p>
-          <div class="mbar us"><span>Kantha</span><span class="track"><span class="fill" style="--w: 1.7%"></span></span><b>8.6M</b></div>
-          <div class="mbar"><span>F5-Hindi</span><span class="track"><span class="fill" style="--w: 30%"></span></span><b>151M</b></div>
-          <div class="mbar"><span>XTTS-v2</span><span class="track"><span class="fill" style="--w: 94%"></span></span><b>470M</b></div>
-          <div class="mbar"><span>Chatterbox</span><span class="track"><span class="fill" style="--w: 100%"></span></span><b>500M</b></div>
-        </div>
-        <div class="meter"><h3>Speed on a CPU</h3><p class="note">× REAL TIME · 4 CORES · HIGHER IS FASTER</p>
-          <div class="mbar us"><span>Kantha</span><span class="track"><span class="fill" style="--w: 100%"></span></span><b>7.3×</b></div>
-          <div class="mbar"><span>XTTS-v2</span><span class="track"><span class="fill" style="--w: 12.8%"></span></span><b>0.94×</b></div>
-          <div class="mbar"><span>Chatterbox</span><span class="track"><span class="fill" style="--w: 4.8%"></span></span><b>0.35×</b></div>
-          <div class="mbar"><span>F5-Hindi</span><span class="track"><span class="fill" style="--w: 2.1%"></span></span><b>0.15×</b></div>
-        </div>
-        <div class="meter"><h3>Roman Hinglish</h3><p class="note">CHARACTERS HEARD WRONG · LOWER IS BETTER</p>
-          <div class="mbar"><span>Chatterbox</span><span class="track"><span class="fill" style="--w: 19.6%"></span></span><b>15%</b></div>
-          <div class="mbar us"><span>Kantha</span><span class="track"><span class="fill" style="--w: 27.3%"></span></span><b>22%</b></div>
-          <div class="mbar"><span>XTTS-v2</span><span class="track"><span class="fill" style="--w: 39.6%"></span></span><b>31%</b></div>
-          <div class="mbar"><span>F5-Hindi</span><span class="track"><span class="fill" style="--w: 100%"></span></span><b>79%</b></div>
-        </div>
+      <div class="findings">
+        <div class="card finding"><b>7.3× real time</b><p>The only model here faster than real time on a CPU. Chatterbox runs at 0.35×, F5-Hindi at 0.15×.</p></div>
+        <div class="card finding"><b>22% vs 79%</b><p>Character errors on Roman-script Hinglish, Kantha against F5-Hindi (151M parameters).</p></div>
+        <div class="card finding"><b>0.21 similarity</b><p>To new speakers, below the larger models (0.39 to 0.73). This is the main gap to close.</p></div>
       </div>
       <section id="benchmark" hidden>
-        <div class="table-card"><div class="scroll"><table id="bench-summary"></table></div></div>
-        <p class="method"><strong>Error rate</strong> is the share of characters a speech recogniser (Whisper large-v3-turbo) got
-          wrong when listening to the output, so lower is better. <strong>Similarity</strong> compares the output with the
-          reference voice (ECAPA speaker embeddings), so higher is better; for scale, two real recordings of the same person
-          score about 0.7 and two different people about 0.15.</p>
-        <div class="findings">
-          <div><h4>Light and fast</h4><p>The only model here that runs faster than real time on a CPU, at 58 times fewer parameters than Chatterbox.</p></div>
-          <div><h4>Handles Hinglish</h4><p>22% character errors on Roman-script Hinglish, against 79% for F5-Hindi, which was built for Devanagari.</p></div>
-          <div><h4>The gap to close</h4><p>Similarity to new speakers is 0.21, well below the larger models (0.39 to 0.73). This is the next thing to fix.</p></div>
-        </div>
-        <div id="bench-clips"><h3>Play the clips</h3></div>
+        <div class="card bench-card" style="margin-top: 12px"><div class="scroll"><table id="bench-summary"></table></div></div>
+        <p class="note method"><strong>Error rate</strong> is the share of characters a speech recogniser (Whisper large-v3-turbo) got
+          wrong when listening to the output, so lower is better. <strong>Similarity</strong> compares the output with
+          the reference voice (ECAPA speaker embeddings), so higher is better; for scale, two real recordings of the
+          same person score about 0.7 and two different people about 0.15.</p>
+        <div class="card clips-card"><h3>Every sentence, side by side</h3><div id="bench-clips"></div></div>
       </section>
-    </div>
-  </section>
+    </section>
 
-  <section class="section" id="about">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">About</p>
-          <h2>Small, open, <em>early.</em></h2>
-        </div>
-        <p>Kantha (कण्ठ) is Sanskrit for throat, and the name of Bengal's running-stitch embroidery. This site is stitched in its honour.</p>
+    <section class="sec" id="about">
+      <div class="sec-head">
+        <h2>About</h2>
+        <p>Kantha (कण्ठ) is Sanskrit for throat.</p>
       </div>
-      <div class="cards">
-        <div class="card">
-          <span class="num-tag">01 · WHAT IT IS</span>
-          <h3>A research checkpoint</h3>
-          <p>8.6 million parameters, trained on a CPU with 34 hours of open Hindi and Indian English speech from five speakers.</p>
-          <p>It proves the whole system works from text to audio. It is not a finished voice yet: character errors are still 16 to 24% on Hindi and Hinglish. Larger configurations for GPU training are in the repository.</p>
-        </div>
-        <div class="card">
-          <span class="num-tag">02 · USE IT WELL</span>
-          <h3>Ask before you clone</h3>
-          <p>Only clone a voice you have permission to use. A voice belongs to the person it comes from.</p>
-          <p>Everything runs locally, so your recordings stay yours.</p>
-        </div>
-        <div class="card">
-          <span class="num-tag">03 · OPEN SOURCE</span>
-          <h3>MIT, end to end</h3>
+      <div class="about">
+        <div class="card"><h3>What this is</h3>
+          <p>A small research checkpoint (8.6 million parameters) trained on a CPU with 34 hours of open Hindi and Indian English speech from five speakers.</p>
+          <p>It shows the whole system works from text to audio; it is not yet a finished voice. Larger configurations for GPU training are in the repository.</p></div>
+        <div class="card"><h3>Use it responsibly</h3>
+          <p>Only clone a voice you have permission to use.</p>
+          <p>Everything runs locally, so recordings you upload never reach a server.</p></div>
+        <div class="card"><h3>Open source</h3>
           <p>Model code and training recipe: <a href="https://github.com/saurav-shakya/Voice-model">Voice-model</a>.</p>
           <p>Website, research and benchmark: <a href="https://github.com/saurav-shakya/Kantha">Kantha</a>.</p>
-        </div>
+          <p>Code and weights: MIT licence.</p></div>
       </div>
-      <div class="cite">
-        <div><h3>Cite Kantha</h3><p>If you use the model, the benchmark or the browser pipeline in your work, please cite the repository.</p></div>
-        <pre><span>@misc</span>{kantha2026,
-  title = {Kantha: Voice Cloning for Hindi, Hinglish
-           and Indian English in the Browser},
+      <pre>@misc{kantha2026,
+  title = {Kantha: Voice Cloning for Hindi, Hinglish and Indian English in the Browser},
   year  = {2026},
   url   = {https://github.com/saurav-shakya/Voice-model}
 }</pre>
-      </div>
-      <p class="credits">Code and weights: MIT licence. Sample voices are from IndicTTS (IIT Madras licence) and SYSPIN (IISc, CC BY 4.0). Vocoder: Vocos (MIT).</p>
-    </div>
-  </section>
+      <p class="note" style="margin-top: 12px">Sample voices are from IndicTTS (IIT Madras licence) and SYSPIN (IISc, CC BY 4.0). Vocoder: Vocos (MIT).</p>
+    </section>
+  </div>
 
-  <footer class="foot">
+  <footer>
     <div class="wrap">
-      <hr class="stitch" style="margin-bottom: 40px; color: var(--turmeric); opacity: 0.5">
-      <div class="foot-grid">
-        <p class="big" lang="hi">कण्ठ<span>.</span></p>
-        <nav>
-          <a href="#demo">Try the demo</a>
-          <a href="#compare">Benchmark</a>
-          <a href="https://github.com/saurav-shakya/Voice-model">Model code ↗</a>
-          <a href="https://github.com/saurav-shakya/Kantha">Website and research ↗</a>
-        </nav>
-      </div>
-      <small>Kantha · open voice cloning for Hindi, Hinglish and Indian English · MIT</small>
+      <span>Kantha · open voice cloning for Hindi, Hinglish and Indian English</span>
+      <span><a href="https://github.com/saurav-shakya/Voice-model">Model code</a> · <a href="https://github.com/saurav-shakya/Kantha">Website and research</a></span>
     </div>
   </footer>
 </main>
