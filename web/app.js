@@ -4,8 +4,11 @@
 
 const ORT_DIST = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
 const PYODIDE_DIST = "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/";
-// The text front end is the model's own Python code, read from the model repository.
-const MODEL_REPO_RAW = "https://raw.githubusercontent.com/saurav-shakya/Voice-model/HEAD/";
+// The text front end is the model's own Python code, read from the model repository
+// at the commit the networks in models/ were exported with. Update it together with
+// models/ after re-exporting, so the token ids always match the graphs.
+const MODEL_REVISION = "eee4a90d8b19defe3efd521a6f63f1fffe83b137";
+const MODEL_REPO_RAW = `https://raw.githubusercontent.com/saurav-shakya/Voice-model/${MODEL_REVISION}/`;
 
 // The networks, voices and benchmark files sit next to this page. A page that loads
 // this script from elsewhere (the Hugging Face Space shell) sets window.KANTHA_SITE.

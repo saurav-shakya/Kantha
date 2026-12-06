@@ -28,7 +28,8 @@ cd web && python -m http.server 8000
 ```
 
 The page reads the networks, voices and benchmark files from its own folder and
-the text front end from the model repository on GitHub. `?text=<url>` points it
+the text front end from the model repository on GitHub, pinned to the commit
+in `MODEL_REVISION` (`app.js`). `?text=<url>` points it
 at another copy of `src/voicemodel/text/`, `?site=<url>` at another copy of this folder.
 
 ## Deploy
@@ -45,6 +46,9 @@ In a checkout of the model repository:
 pip install -e ".[web]"
 python -m voicemodel.export_onnx --ckpt checkpoints/cpu_small.pt --out ../Kantha/web/models
 ```
+
+Then set `MODEL_REVISION` in `app.js` to the model repository commit you exported
+from, so the page pairs the graphs with the same text front end.
 
 Then, from this repository, check the page against PyTorch (needs Node with Playwright):
 
