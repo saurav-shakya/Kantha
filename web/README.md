@@ -5,6 +5,7 @@ The model running entirely in a web page: no server, no GPU, nothing uploaded.
 | File | What it is |
 |---|---|
 | `index.html`, `app.js` | The page. `app.js` is the JavaScript twin of `voicemodel/infer.py` in the model repository. |
+| `fx.js` | Cosmetic effects only: scroll reveals and the orb that follows the audio. The page works without it (the Space shell does not load it). |
 | `models/*.onnx`, `models/meta.json` | The networks, exported by `python -m voicemodel.export_onnx`. |
 | `voices/` | Four sample reference voices with their transcripts. |
 | `bench/` | Benchmark scores and clips for the "Listen and compare" section. |
