@@ -4,142 +4,340 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kantha: Hindi, Hinglish and Indian English voice cloning</title>
+<meta name="description" content="Kantha clones a voice from a few seconds of audio and speaks Hindi, Hinglish and Indian English, entirely in your browser.">
 <style>
   :root {
     color-scheme: light dark;
-    --bg: #f6f5f1; --card: #ffffff; --ink: #1c1b19; --muted: #66625b; --line: #dedbd3; --accent: #b4441f;
+    --bg: #f6f5f1; --card: #ffffff; --soft: #efede7; --ink: #1c1b19; --muted: #66625b; --faint: #8f8a81;
+    --line: #dedbd3; --accent: #b4441f; --accent-soft: #f6e6de; --on-accent: #ffffff;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #161513; --card: #201f1c; --ink: #edeae4; --muted: #a09b92; --line: #37352f; --accent: #f08a5d; }
+    :root { --bg: #161513; --card: #201f1c; --soft: #2a2925; --ink: #edeae4; --muted: #a09b92; --faint: #7d7870;
+      --line: #37352f; --accent: #f08a5d; --accent-soft: #3a2a22; --on-accent: #1c1b19; }
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif;
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
-  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+  main { display: block; }
+  [hidden] { display: none !important; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  .narrow { max-width: 720px; }
+
+  /* header */
+  .top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; gap: 22px; height: 60px; font-size: 15px; }
+  .logo { display: flex; align-items: baseline; gap: 8px; font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; margin-right: auto; }
+  .logo span { font-weight: 500; color: var(--accent); }
+  .top a.nav { color: var(--muted); text-decoration: none; }
+  .top a.nav:hover { color: var(--ink); }
+  .top a.gh { color: var(--ink); text-decoration: none; font-weight: 600; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 7px 12px; }
+  .top a.gh:hover { border-color: var(--accent); }
+
+  /* intro */
+  .intro { padding: 64px 0 36px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: end; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 5px 12px; margin-bottom: 18px; }
+  h1 { font-size: clamp(36px, 5.4vw, 56px); line-height: 1.06; letter-spacing: -0.025em; margin: 0 0 18px; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { font-size: 18.5px; color: var(--muted); margin: 0 0 26px; max-width: 34em; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { font: inherit; font-weight: 600; font-size: 15px; text-decoration: none; border-radius: 8px; padding: 11px 18px; border: 1px solid var(--line); color: var(--ink); background: var(--card); }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .fact b { display: block; font-size: 26px; line-height: 1.1; letter-spacing: -0.02em; }
+  .fact span { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+
+  /* sections */
+  .sec { padding: 40px 0 8px; }
+  .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; flex-wrap: wrap; margin-bottom: 14px; }
+  h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; margin: 0; }
+  .sec-head p { color: var(--muted); margin: 0; font-size: 15px; max-width: 34em; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
   p { margin: 0 0 12px; }
-  .lede { color: var(--muted); margin-bottom: 24px; }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
-  label { display: block; font-weight: 600; margin-bottom: 6px; }
-  .hint { font-weight: 400; color: var(--muted); font-size: 14px; }
+  .note { font-size: 14px; color: var(--muted); }
+
+  /* demo */
+  .demo-grid { display: grid; grid-template-columns: 1.15fr 1fr; }
+  .pane { padding: 22px; }
+  .pane + .pane { border-left: 1px solid var(--line); }
+  .row { margin-bottom: 18px; }
+  .row:last-child { margin-bottom: 0; }
+  label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; margin-bottom: 6px; }
+  .hint { font-weight: 400; color: var(--muted); font-size: 13.5px; text-align: right; }
   textarea, select, input[type=file] {
     width: 100%; font: inherit; color: inherit; background: var(--bg);
     border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
   }
-  textarea { resize: vertical; min-height: 96px; }
-  .row { margin-bottom: 16px; }
-  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  textarea:focus, select:focus, input[type=file]:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  #text { resize: vertical; min-height: 150px; font-size: 19px; line-height: 1.5; }
+  #ref-text { resize: vertical; min-height: 64px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .examples button {
     font: inherit; font-size: 14px; color: inherit; background: none; cursor: pointer;
     border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
   }
-  .examples button:hover { border-color: var(--accent); }
-  .sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+  .examples button:hover { border-color: var(--accent); color: var(--accent); }
+  .tips { margin: 18px 0 0; padding: 14px 16px; background: var(--soft); border-radius: 10px; font-size: 14px; color: var(--muted); }
+  .tips ul { margin: 0; padding-left: 18px; }
+  .tips li { margin-bottom: 4px; }
+  .tips li:last-child { margin-bottom: 0; }
+  .tips b { color: var(--ink); }
+  .sliders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .sliders label { font-weight: 500; font-size: 14px; color: var(--muted); }
+  .sliders label span { color: var(--ink); font-variant-numeric: tabular-nums; }
   input[type=range] { width: 100%; accent-color: var(--accent); }
+  audio { width: 100%; margin-top: 8px; display: block; }
+  .run { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 22px; border-top: 1px solid var(--line); background: var(--soft); border-radius: 0 0 12px 12px; }
   #generate {
-    font: inherit; font-weight: 600; color: #fff; background: var(--accent); cursor: pointer;
-    border: 0; border-radius: 8px; padding: 12px 24px;
+    font: inherit; font-weight: 600; color: var(--on-accent); background: var(--accent); cursor: pointer;
+    border: 0; border-radius: 8px; padding: 12px 28px;
   }
+  #generate:hover:not(:disabled) { filter: brightness(1.08); }
   #generate:disabled { opacity: 0.5; cursor: default; }
-  #status { color: var(--muted); margin: 12px 0 0; min-height: 24px; }
-  progress { width: 100%; height: 6px; margin-top: 8px; accent-color: var(--accent); }
-  audio { width: 100%; margin-top: 8px; }
-  a { color: var(--accent); }
-  .note { font-size: 14px; color: var(--muted); }
-  h2 { font-size: 20px; margin: 0 0 8px; }
-  .scroll { overflow-x: auto; margin-bottom: 16px; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; }
-  th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .readout { flex: 1; min-width: 200px; }
+  #status { color: var(--muted); margin: 0; min-height: 24px; }
+  progress { width: 100%; height: 6px; margin-top: 6px; accent-color: var(--accent); display: block; }
+  #result { flex-basis: 100%; display: flex; align-items: center; gap: 14px; }
+  #result audio { flex: 1; margin: 0; }
+  #result p { margin: 0; }
+  .private { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+
+  /* how it works */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .step { padding: 20px; }
+  .step .num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+  .step h3 { font-size: 17px; margin: 0 0 6px; }
+  .step p { color: var(--muted); font-size: 14.5px; margin: 0; }
+
+  /* benchmark */
+  .bench-card { padding: 6px 20px 14px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 720px; }
+  th, td { text-align: left; padding: 10px 10px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { font-weight: 600; color: var(--muted); }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; padding-left: 10px; }
   td .sub { color: var(--muted); font-size: 13px; }
+  tbody tr:first-child td { background: var(--accent-soft); }
+  tbody tr:first-child td:first-child { padding-left: 10px; box-shadow: inset 3px 0 0 var(--accent); }
+  tbody tr:last-child td { border-bottom: 0; }
+  .findings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .finding { padding: 16px 18px; }
+  .finding b { display: block; font-size: 24px; color: var(--accent); letter-spacing: -0.01em; }
+  .finding p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+  .method { margin-top: 12px; }
+  .clips-card { margin-top: 12px; padding: 4px 20px; }
+  .clips-card > h3 { font-size: 17px; margin: 16px 0 4px; }
   details { border-top: 1px solid var(--line); padding: 10px 0; }
+  #bench-clips > details:first-of-type { border-top: 0; }
   summary { cursor: pointer; font-weight: 600; }
   .clip { padding: 14px 0; border-top: 1px dashed var(--line); }
   .clip:first-of-type { border-top: 0; }
   .clip-text { margin-bottom: 8px; }
-  .takes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 16px; }
+  .takes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; }
   .take { font-size: 14px; color: var(--muted); }
   .take strong { color: var(--ink); display: block; }
   .take audio { margin-top: 4px; height: 36px; }
-  [hidden] { display: none !important; }
+
+  /* about */
+  .about { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .about .card { padding: 20px; }
+  .about h3 { font-size: 17px; margin: 0 0 6px; }
+  .about p { color: var(--muted); font-size: 14.5px; margin: 0 0 8px; }
+  .about p:last-child { margin-bottom: 0; }
+  pre { margin: 12px 0 0; font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; overflow-x: auto; color: var(--muted); }
+
+  footer { margin-top: 56px; border-top: 1px solid var(--line); padding: 22px 0 40px; font-size: 14px; color: var(--muted); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .intro, .demo-grid, .steps, .findings, .about { grid-template-columns: 1fr; }
+    .intro { gap: 28px; padding-top: 44px; }
+    .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
+    .top a.nav { display: none; }
+  }
+  @media (max-width: 520px) {
+    .sliders { grid-template-columns: 1fr; gap: 4px; }
+    #generate { width: 100%; }
+    #result { flex-direction: column; align-items: stretch; }
+    .pane, .run { padding: 18px; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>Kantha</h1>
-  <p class="lede">Type Hindi, Hinglish or Indian English, pick a voice, and the model speaks the text in that voice.
-    It runs entirely in your browser: the first visit downloads about 100 MB, and nothing you type or upload leaves this device.</p>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="#top">Kantha <span lang="hi">कण्ठ</span></a>
+      <a class="nav" href="#demo">Demo</a>
+      <a class="nav" href="#how">How it works</a>
+      <a class="nav" href="#benchmark-section">Benchmark</a>
+      <a class="nav" href="#about">About</a>
+      <a class="gh" href="https://github.com/saurav-shakya/Kantha">GitHub</a>
+    </div>
+  </header>
 
-  <section>
-    <div class="row">
-      <label for="text">Text to speak</label>
-      <textarea id="text" lang="hi">Kal subah 10 baje meeting hai, please time pe aa jaana.</textarea>
-      <div class="examples">
-        <button type="button" data-example="नमस्ते, आप कैसे हैं? मुझे आपसे मिलकर बहुत खुशी हुई।">Hindi</button>
-        <button type="button" data-example="Kal subah 10 baje meeting hai, please time pe aa jaana.">Hinglish (Roman)</button>
-        <button type="button" data-example="मैंने आज office में presentation दी और सबको बहुत पसंद आई।">Hinglish (mixed script)</button>
-        <button type="button" data-example="The train to Bengaluru leaves at 6:45 in the evening from platform 3.">Indian English</button>
-        <button type="button" data-example="इस महीने का बिल ₹2,45,000 है।">Numbers</button>
+  <div class="wrap">
+    <section class="intro" id="top">
+      <div>
+        <span class="badge">Open model · runs in your browser</span>
+        <h1>Clone a voice. Speak <em>Hindi, Hinglish</em> and Indian English.</h1>
+        <p class="lede">Type some text, pick a voice, and Kantha speaks it in that voice. It runs entirely in this page: the first
+          visit downloads about 100 MB, and nothing you type or upload leaves your device.</p>
+        <div class="actions">
+          <a class="btn primary" href="#demo">Try the demo</a>
+          <a class="btn" href="#benchmark-section">See the benchmark</a>
+          <a class="btn" href="https://github.com/saurav-shakya/Voice-model">Model code</a>
+        </div>
       </div>
-    </div>
+      <div class="facts">
+        <div class="fact"><b>8.6M</b><span>parameters</span></div>
+        <div class="fact"><b>7.3×</b><span>faster than real time on a CPU</span></div>
+        <div class="fact"><b>34 h</b><span>of open training speech</span></div>
+        <div class="fact"><b>0</b><span>servers: it all runs on your device</span></div>
+      </div>
+    </section>
 
-    <div class="row">
-      <label for="voice">Voice to clone</label>
-      <select id="voice"></select>
-      <audio id="ref-player" controls hidden></audio>
-    </div>
-    <div class="row" id="upload-row" hidden>
-      <label for="upload">Your recording <span class="hint">5 to 12 seconds of clear speech, one speaker</span></label>
-      <input type="file" id="upload" accept="audio/*">
-    </div>
-    <div class="row" id="ref-text-row">
-      <label for="ref-text">What the reference recording says
-        <span class="hint">optional; leave empty for the faster mode. With it the model continues from the recording itself</span></label>
-      <textarea id="ref-text" lang="hi" style="min-height: 64px"></textarea>
-    </div>
+    <section class="sec" id="demo">
+      <div class="sec-head">
+        <h2>Try it</h2>
+        <p>Pick an example or type your own text, in Devanagari, Roman script or a mix.</p>
+      </div>
+      <div class="card">
+        <div class="demo-grid">
+          <div class="pane">
+            <div class="row">
+              <label for="text">Text to speak <span class="hint">Devanagari, Roman or both</span></label>
+              <textarea id="text" lang="hi">Kal subah 10 baje meeting hai, please time pe aa jaana.</textarea>
+              <div class="examples">
+                <button type="button" data-example="नमस्ते, आप कैसे हैं? मुझे आपसे मिलकर बहुत खुशी हुई।">Hindi</button>
+                <button type="button" data-example="Kal subah 10 baje meeting hai, please time pe aa jaana.">Hinglish (Roman)</button>
+                <button type="button" data-example="मैंने आज office में presentation दी और सबको बहुत पसंद आई।">Hinglish (mixed script)</button>
+                <button type="button" data-example="The train to Bengaluru leaves at 6:45 in the evening from platform 3.">Indian English</button>
+                <button type="button" data-example="इस महीने का बिल ₹2,45,000 है।">Numbers</button>
+              </div>
+            </div>
+            <div class="tips">
+              <ul>
+                <li><b>Mix scripts freely:</b> Roman, Devanagari and English can share a sentence.</li>
+                <li><b>Numbers are read out:</b> times, amounts and ₹ become words.</li>
+                <li><b>Long text works:</b> it is split into sentences and spoken in turn.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="pane">
+            <div class="row">
+              <label for="voice">Voice to clone</label>
+              <select id="voice"></select>
+              <audio id="ref-player" controls hidden></audio>
+            </div>
+            <div class="row" id="upload-row" hidden>
+              <label for="upload">Your recording <span class="hint">5 to 12 seconds of clear speech, one speaker</span></label>
+              <input type="file" id="upload" accept="audio/*">
+            </div>
+            <div class="row" id="ref-text-row">
+              <label for="ref-text">What the reference recording says <span class="hint">optional</span></label>
+              <textarea id="ref-text" lang="hi"></textarea>
+              <p class="note" style="margin: 6px 0 0">Leave empty for the faster mode. With it, the model continues from the recording itself.</p>
+            </div>
+            <div class="row sliders">
+              <div><label for="steps">Steps <span id="steps-value"></span></label>
+                <input type="range" id="steps" min="4" max="32" step="1" value="16"></div>
+              <div><label for="guidance">Guidance <span id="guidance-value"></span></label>
+                <input type="range" id="guidance" min="0" max="4" step="0.5" value="2"></div>
+              <div><label for="speed">Speed <span id="speed-value"></span></label>
+                <input type="range" id="speed" min="0.7" max="1.4" step="0.05" value="1"></div>
+            </div>
+          </div>
+        </div>
+        <div class="run">
+          <button type="button" id="generate" disabled>Speak</button>
+          <div class="readout">
+            <p id="status" role="status">Starting</p>
+            <progress id="progress" max="1" value="0" hidden></progress>
+          </div>
+          <div id="result" hidden>
+            <audio id="player" controls></audio>
+            <p><a id="download" download="kantha.wav">Download the audio</a></p>
+          </div>
+        </div>
+      </div>
+      <p class="private">Nothing is uploaded. Only clone a voice you have permission to use.</p>
+    </section>
 
-    <div class="row sliders">
-      <div><label for="steps">Sampling steps: <span id="steps-value"></span></label>
-        <input type="range" id="steps" min="4" max="32" step="1" value="16"></div>
-      <div><label for="guidance">Guidance: <span id="guidance-value"></span></label>
-        <input type="range" id="guidance" min="0" max="4" step="0.5" value="2"></div>
-      <div><label for="speed">Speed: <span id="speed-value"></span></label>
-        <input type="range" id="speed" min="0.7" max="1.4" step="0.05" value="1"></div>
+    <section class="sec" id="how">
+      <div class="sec-head">
+        <h2>How it works</h2>
+        <p>The same pipeline as the Python code, rebuilt for the browser. Its output matches PyTorch to within 0.002.</p>
+      </div>
+      <div class="steps">
+        <div class="card step"><span class="num">1</span><h3>Text</h3>
+          <p>The model's own Python text code runs under Pyodide, so numbers, Roman Hinglish and Devanagari are handled exactly as in training.</p></div>
+        <div class="card step"><span class="num">2</span><h3>Networks</h3>
+          <p>Five small ONNX graphs (text, style, decoder, mel and vocoder) run on WebAssembly with onnxruntime-web.</p></div>
+        <div class="card step"><span class="num">3</span><h3>Audio</h3>
+          <p>Euler sampling with guidance predicts a spectrogram, and the Vocos vocoder turns it into 24 kHz audio.</p></div>
+      </div>
+    </section>
+
+    <section class="sec" id="benchmark-section">
+      <div class="sec-head">
+        <h2>Listen and compare</h2>
+        <p>The same 40 sentences and reference voices, given to Kantha and to open-weight models up to 58 times its size.</p>
+      </div>
+      <div class="findings">
+        <div class="card finding"><b>7.3× real time</b><p>The only model here faster than real time on a CPU. Chatterbox runs at 0.35×, F5-Hindi at 0.15×.</p></div>
+        <div class="card finding"><b>22% vs 79%</b><p>Character errors on Roman-script Hinglish, Kantha against F5-Hindi (151M parameters).</p></div>
+        <div class="card finding"><b>0.21 similarity</b><p>To new speakers, below the larger models (0.39 to 0.73). This is the main gap to close.</p></div>
+      </div>
+      <section id="benchmark" hidden>
+        <div class="card bench-card" style="margin-top: 12px"><div class="scroll"><table id="bench-summary"></table></div></div>
+        <p class="note method"><strong>Error rate</strong> is the share of characters a speech recogniser (Whisper large-v3-turbo) got
+          wrong when listening to the output, so lower is better. <strong>Similarity</strong> compares the output with
+          the reference voice (ECAPA speaker embeddings), so higher is better; for scale, two real recordings of the
+          same person score about 0.7 and two different people about 0.15.</p>
+        <div class="card clips-card"><h3>Every sentence, side by side</h3><div id="bench-clips"></div></div>
+      </section>
+    </section>
+
+    <section class="sec" id="about">
+      <div class="sec-head">
+        <h2>About</h2>
+        <p>Kantha (कण्ठ) is Sanskrit for throat.</p>
+      </div>
+      <div class="about">
+        <div class="card"><h3>What this is</h3>
+          <p>A small research checkpoint (8.6 million parameters) trained on a CPU with 34 hours of open Hindi and Indian English speech from five speakers.</p>
+          <p>It shows the whole system works from text to audio; it is not yet a finished voice. Larger configurations for GPU training are in the repository.</p></div>
+        <div class="card"><h3>Use it responsibly</h3>
+          <p>Only clone a voice you have permission to use.</p>
+          <p>Everything runs locally, so recordings you upload never reach a server.</p></div>
+        <div class="card"><h3>Open source</h3>
+          <p>Model code and training recipe: <a href="https://github.com/saurav-shakya/Voice-model">Voice-model</a>.</p>
+          <p>Website, research and benchmark: <a href="https://github.com/saurav-shakya/Kantha">Kantha</a>.</p>
+          <p>Code and weights: MIT licence.</p></div>
+      </div>
+      <pre>@misc{kantha2026,
+  title = {Kantha: Voice Cloning for Hindi, Hinglish and Indian English in the Browser},
+  year  = {2026},
+  url   = {https://github.com/saurav-shakya/Voice-model}
+}</pre>
+      <p class="note" style="margin-top: 12px">Sample voices are from IndicTTS (IIT Madras licence) and SYSPIN (IISc, CC BY 4.0). Vocoder: Vocos (MIT).</p>
+    </section>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <span>Kantha · open voice cloning for Hindi, Hinglish and Indian English</span>
+      <span><a href="https://github.com/saurav-shakya/Voice-model">Model code</a> · <a href="https://github.com/saurav-shakya/Kantha">Website and research</a></span>
     </div>
-
-    <button type="button" id="generate" disabled>Speak</button>
-    <p id="status" role="status">Starting</p>
-    <progress id="progress" max="1" value="0" hidden></progress>
-    <div id="result" hidden>
-      <audio id="player" controls></audio>
-      <p><a id="download" download="kantha.wav">Download the audio</a></p>
-    </div>
-  </section>
-
-  <section id="benchmark" hidden>
-    <h2>Listen and compare</h2>
-    <p class="note">The same 40 sentences and the same reference voices, given to this model and to open-weight
-      models. <strong>Error rate</strong> is the share of characters a speech recogniser (Whisper large-v3-turbo) got
-      wrong when listening to the output, so lower is better. <strong>Similarity</strong> compares the output with
-      the reference voice (ECAPA speaker embeddings), so higher is better; for scale, two real recordings of the
-      same person score about 0.7 and two different people about 0.15.</p>
-    <div class="scroll"><table id="bench-summary"></table></div>
-    <div id="bench-clips"></div>
-  </section>
-
-  <section class="note">
-    <p><strong>What this is.</strong> A small research checkpoint (8.6 million parameters) trained on a CPU with
-      34 hours of open Hindi and Indian English speech from five speakers. It shows that the whole system works
-      from text to audio; it is not yet a finished voice. Larger configurations for GPU training are in the repository.</p>
-    <p><strong>Use it responsibly.</strong> Only clone a voice you have permission to use.</p>
-    <p>Model code and training recipe:
-      <a href="https://github.com/saurav-shakya/Voice-model">github.com/saurav-shakya/Voice-model</a>.
-      Website, research and benchmark: <a href="https://github.com/saurav-shakya/Kantha">github.com/saurav-shakya/Kantha</a>.
-      Code and weights: MIT licence. Sample voices are from IndicTTS (IIT Madras licence) and SYSPIN (IISc, CC BY 4.0). Vocoder: Vocos (MIT).</p>
-  </section>
+  </footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js" crossorigin="anonymous"></script>
