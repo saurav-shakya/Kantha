@@ -2,7 +2,7 @@
  "systems": [
   {
    "id": "ours_70m",
-   "name": "Kantha 70M",
+   "name": "Kantha 70M (browser model)",
    "size": "70M",
    "licence": "MIT",
    "url": "https://huggingface.co/sauravssss/voice-model/blob/main/gpu_small.pt",
@@ -26,7 +26,7 @@
   },
   {
    "id": "ours",
-   "name": "Kantha 8.6M (browser model)",
+   "name": "Kantha 8.6M",
    "size": "8.6M",
    "licence": "MIT",
    "url": "https://huggingface.co/sauravssss/voice-model/blob/main/cpu_small.pt",

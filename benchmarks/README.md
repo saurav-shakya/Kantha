@@ -9,8 +9,8 @@ embeddings of the output and the reference (higher is better).
 <!-- results:start -->
 | Model | Size | Hindi | Hinglish (Roman) | Hinglish (mixed) | Indian English | Similarity: trained voices | Similarity: new voices | Speed vs real time, 4 CPU cores |
 |---|---|---|---|---|---|---|---|---|
-| **Kantha 70M** | 70M | 8% | 22% | 16% | 9% | 0.69 | 0.20 | 1.3x slower |
-| **Kantha 8.6M (browser model)** | 8.6M | 16% | 22% | 24% | 8% | 0.59 | 0.21 | 7.3x faster |
+| **Kantha 70M (browser model)** | 70M | 8% | 22% | 16% | 9% | 0.69 | 0.20 | 1.3x slower |
+| **Kantha 8.6M** | 8.6M | 16% | 22% | 24% | 8% | 0.59 | 0.21 | 7.3x faster |
 | F5-Hindi | 151M | 8% | 79% | 47% | 87% | 0.68 | 0.39 | 6.5x slower |
 | Chatterbox Multilingual | 0.5B | 4% | 15% | 10% | 2% | 0.78 | 0.73 | 2.9x slower |
 | XTTS-v2 | 0.47B | 9% | 31% | 40% | 3% | 0.71 | 0.64 | 1.1x slower |
@@ -19,10 +19,10 @@ embeddings of the output and the reference (higher is better).
 Two Kantha checkpoints are listed. Both use the same design and the same
 33.7 hours of data from five speakers:
 
-- **Kantha 70M** (`gpu_small`): 39,729 steps, about 4 hours on one free Kaggle T4 GPU.
+- **Kantha 70M** (`gpu_small`): 39,729 steps, about 4 hours on one free Kaggle T4 GPU. The website runs it in the
+  browser with 8-bit weights (about 145 MB of ONNX graphs).
 - **Kantha 8.6M** (`cpu_small`): 33,153 steps on four CPU cores. This is the model the
-  website runs in the browser, because its ONNX graphs are about 100 MB, against
-  about 350 MB for the 70M one.
+  website ran in the browser until December 2026.
 
 Both clone from a style vector of the reference alone (no transcript of the
 reference is needed).
@@ -58,7 +58,7 @@ reference is needed).
 | Model | Hindi | Hinglish (Roman) | Hinglish (mixed) | Indian English | All 40 sentences (characters) | Licence | Clips published |
 |---|---|---|---|---|---|---|---|
 | **Kantha 70M** | 23% | 45% | 35% | 10% | 14% | MIT | yes |
-| **Kantha 8.6M (browser model)** | 39% | 47% | 54% | 12% | 17% | MIT | yes |
+| **Kantha 8.6M** | 39% | 47% | 54% | 12% | 17% | MIT | yes |
 | F5-Hindi | 13% | 99% | 52% | 100% | 55% | CC BY 4.0 | yes |
 | Chatterbox Multilingual | 12% | 39% | 20% | 3% | 8% | MIT | yes |
 | XTTS-v2 | 15% | 62% | 51% | 4% | 21% | Coqui CPML (non-commercial) | no (licence) |
@@ -68,7 +68,7 @@ reference is needed).
 | Model | trained: hi female | trained: hi male | new: en speaker | new: hi male |
 |---|---|---|---|---|
 | **Kantha 70M** | 0.70 | 0.68 | 0.27 | 0.13 |
-| **Kantha 8.6M (browser model)** | 0.57 | 0.60 | 0.24 | 0.19 |
+| **Kantha 8.6M** | 0.57 | 0.60 | 0.24 | 0.19 |
 | F5-Hindi | 0.70 | 0.67 | 0.39 | 0.40 |
 | Chatterbox Multilingual | 0.80 | 0.77 | 0.71 | 0.75 |
 | XTTS-v2 | 0.73 | 0.69 | 0.61 | 0.67 |
@@ -77,14 +77,14 @@ reference is needed).
 
 | Kantha 70M against | Fewer errors | Tie | More errors |
 |---|---|---|---|
-| Kantha 8.6M (browser model) | 19 | 8 | 13 |
+| Kantha 8.6M | 19 | 8 | 13 |
 | F5-Hindi | 32 | 2 | 6 |
 | Chatterbox Multilingual | 6 | 8 | 26 |
 | XTTS-v2 | 13 | 7 | 20 |
 
 **What the larger model changed** (8.6M to 70M parameters, same data).
 
-|  | Kantha 8.6M (browser model) | Kantha 70M | Change |
+|  | Kantha 8.6M | Kantha 70M | Change |
 |---|---|---|---|
 | Character errors, Hindi | 16% | 8% | -7 points |
 | Character errors, Hinglish (Roman) | 22% | 22% | +0 points |
