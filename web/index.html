@@ -189,7 +189,7 @@
         <span class="badge">Open model · runs in your browser</span>
         <h1>Clone a voice. Speak <em>Hindi, Hinglish</em> and Indian English.</h1>
         <p class="lede">Type some text, pick a voice, and Kantha speaks it in that voice. It runs entirely in this page: the first
-          visit downloads about 100 MB, and nothing you type or upload leaves your device.</p>
+          visit downloads about 145 MB, and nothing you type or upload leaves your device.</p>
         <div class="actions">
           <a class="btn primary" href="#demo">Try the demo</a>
           <a class="btn" href="#benchmark-section">See the benchmark</a>
@@ -197,8 +197,8 @@
         </div>
       </div>
       <div class="facts">
-        <div class="fact"><b>8.6M</b><span>parameters</span></div>
-        <div class="fact"><b>7.3×</b><span>faster than real time on a CPU</span></div>
+        <div class="fact"><b>70M</b><span>parameters</span></div>
+        <div class="fact"><b>16%</b><span>errors on mixed Hinglish, vs 40% for XTTS-v2</span></div>
         <div class="fact"><b>34 h</b><span>of open training speech</span></div>
         <div class="fact"><b>0</b><span>servers: it all runs on your device</span></div>
       </div>
@@ -289,7 +289,7 @@
     <section class="sec" id="benchmark-section">
       <div class="sec-head">
         <h2>Listen and compare</h2>
-        <p>The same 40 sentences and reference voices, given to two Kantha models (8.6M parameters, the one on this page, and 70M) and to open-weight models up to 58 times the size of the small one.</p>
+        <p>The same 40 sentences and reference voices, given to two Kantha models (70M parameters, the one on this page, and the earlier 8.6M) and to open-weight models up to seven times the size of the 70M one.</p>
       </div>
       <div class="findings">
         <div class="card finding"><b>7.3× real time</b><p>The 8.6M model is the only one here faster than real time on a CPU. Kantha 70M runs at 0.74×, Chatterbox at 0.35×, F5-Hindi at 0.15×.</p></div>
@@ -314,8 +314,8 @@
       </div>
       <div class="about">
         <div class="card"><h3>What this is</h3>
-          <p>A small research checkpoint (8.6 million parameters) trained on a CPU with 34 hours of open Hindi and Indian English speech from five speakers.</p>
-          <p>It shows the whole system works from text to audio; it is not yet a finished voice. Larger configurations for GPU training are in the repository.</p></div>
+          <p>A research checkpoint (70 million parameters) trained in about 4 hours on one free Kaggle T4 GPU with 34 hours of open Hindi and Indian English speech from five speakers. The page runs it with 8-bit weights to keep the download small.</p>
+          <p>It shows the whole system works from text to audio; it is not yet a finished voice. The next model trains on about 460 hours from around 1,500 speakers.</p></div>
         <div class="card"><h3>Use it responsibly</h3>
           <p>Only clone a voice you have permission to use.</p>
           <p>Everything runs locally, so recordings you upload never reach a server.</p></div>

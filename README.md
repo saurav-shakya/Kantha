@@ -27,16 +27,16 @@ speakers 0.15.
 <!-- results:start -->
 | Model | Size | Hindi | Hinglish (Roman) | Hinglish (mixed) | Indian English | Similarity: trained voices | Similarity: new voices | Speed vs real time, 4 CPU cores |
 |---|---|---|---|---|---|---|---|---|
-| **Kantha 70M** | 70M | 8% | 22% | 16% | 9% | 0.69 | 0.20 | 1.3x slower |
-| **Kantha 8.6M (browser model)** | 8.6M | 16% | 22% | 24% | 8% | 0.59 | 0.21 | 7.3x faster |
+| **Kantha 70M (browser model)** | 70M | 8% | 22% | 16% | 9% | 0.69 | 0.20 | 1.3x slower |
+| **Kantha 8.6M** | 8.6M | 16% | 22% | 24% | 8% | 0.59 | 0.21 | 7.3x faster |
 | F5-Hindi | 151M | 8% | 79% | 47% | 87% | 0.68 | 0.39 | 6.5x slower |
 | Chatterbox Multilingual | 0.5B | 4% | 15% | 10% | 2% | 0.78 | 0.73 | 2.9x slower |
 | XTTS-v2 | 0.47B | 9% | 31% | 40% | 3% | 0.71 | 0.64 | 1.1x slower |
 <!-- results:end -->
 
 Two Kantha checkpoints, same design and same five-speaker data: **70M**
-(4 hours on one free Kaggle T4) and **8.6M** (the one the website runs in the
-browser). How to read it:
+(4 hours on one free Kaggle T4, the one the website runs in the browser, with
+8-bit weights) and the earlier **8.6M**. How to read it:
 
 - **Hinglish**, the reason this project exists: Kantha 70M has 16% errors on
   mixed-script Hinglish against 40% for XTTS-v2 and 47% for F5-Hindi, and 22%
