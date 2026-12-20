@@ -107,6 +107,19 @@
   #result { flex-basis: 100%; display: flex; align-items: center; gap: 14px; }
   #result audio { flex: 1; margin: 0; }
   #result p { margin: 0; }
+  #download { padding: 9px 16px; white-space: nowrap; }
+
+  /* microphone recorder */
+  .recorder { padding: 14px 16px; background: var(--soft); border-radius: 10px; }
+  .recorder .preview { display: inline-block; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 10px; margin-bottom: 8px; }
+  .recorder .read { margin: 0 0 10px; font-size: 14.5px; }
+  .recorder .read q { display: block; margin-top: 4px; color: var(--ink); font-size: 16px; quotes: none; }
+  .rec-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  #record { cursor: pointer; padding: 9px 16px; }
+  #record.on { border-color: var(--accent); color: var(--accent); }
+  #rec-time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
+  #rec-level { flex: 1; min-width: 80px; height: 6px; accent-color: var(--accent); }
+  .recorder .note { margin: 10px 0 0; }
   .private { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
 
   /* how it works */
@@ -166,6 +179,7 @@
     .sliders { grid-template-columns: 1fr; gap: 4px; }
     #generate { width: 100%; }
     #result { flex-direction: column; align-items: stretch; }
+    #download { text-align: center; }
     .pane, .run { padding: 18px; }
   }
 </style>
@@ -237,6 +251,17 @@
               <select id="voice"></select>
               <audio id="ref-player" controls hidden></audio>
             </div>
+            <div class="row recorder" id="record-row" hidden>
+              <span class="preview">Early preview</span>
+              <p class="read">Press record and read this aloud in your normal voice (about 6 seconds):
+                <q id="rec-prompt" lang="hi">Aaj mausam bahut achha hai, chaliye chai peete hain aur thodi der baat karte hain.</q></p>
+              <div class="rec-controls">
+                <button type="button" class="btn" id="record">Start recording</button>
+                <span id="rec-time" role="status">Up to 10 s</span>
+                <progress id="rec-level" max="1" value="0" hidden></progress>
+              </div>
+              <p class="note">The recording stays on this device. Today's model learned from only five speakers, so it copies a new voice loosely; expect the accent and pitch to come through more than the exact voice.</p>
+            </div>
             <div class="row" id="upload-row" hidden>
               <label for="upload">Your recording <span class="hint">5 to 12 seconds of clear speech, one speaker</span></label>
               <input type="file" id="upload" accept="audio/*">
@@ -264,7 +289,7 @@
           </div>
           <div id="result" hidden>
             <audio id="player" controls></audio>
-            <p><a id="download" download="kantha.wav">Download the audio</a></p>
+            <a class="btn" id="download" download="kantha.wav">Download WAV</a>
           </div>
         </div>
       </div>
