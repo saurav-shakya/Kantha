@@ -27,7 +27,9 @@ const MAX_REF_SECONDS = 12;
 const TARGET_PEAK = 0.9;
 
 const $ = (id) => document.getElementById(id);
-const state = { meta: null, sessions: {}, frontend: null, voices: [], reference: null };
+const MAX_RECORD_SECONDS = 10;
+const MIN_RECORD_SECONDS = 3;
+const state = { meta: null, sessions: {}, frontend: null, voices: [], reference: null, recording: null, recorder: null, resultUrl: null };
 
 // ------------------------------------------------------------------ loading
 
@@ -350,13 +352,20 @@ async function clone(text, reference, options, onProgress) {
 
 async function chooseVoice() {
   const choice = $("voice").value;
+  if (choice !== "record") stopRecording(true);
   $("upload-row").hidden = choice !== "upload";
+  $("record-row").hidden = choice !== "record";
   $("ref-text-row").hidden = choice === "none";
   $("ref-player").hidden = true;
   state.reference = null;
   $("ref-text").value = "";
   if (choice === "none") return;
-  if (choice === "upload") {
+  if (choice === "record") {
+    if (!state.recording) return;
+    state.reference = { wav: state.recording.wav };
+    $("ref-text").value = state.recording.text;
+    $("ref-player").src = state.recording.url;
+  } else if (choice === "upload") {
     const file = $("upload").files[0];
     if (!file) return;
     state.reference = { wav: await decodeAudio(await file.arrayBuffer()) };
@@ -386,8 +395,11 @@ async function generate() {
       await new Promise((resolve) => setTimeout(resolve));   // let the page repaint
     });
     const seconds = (performance.now() - started) / 1000, audio = wav.length / SAMPLE_RATE;
-    const url = URL.createObjectURL(encodeWav(wav));
-    $("player").src = url; $("download").href = url; $("result").hidden = false;
+    if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
+    const url = state.resultUrl = URL.createObjectURL(encodeWav(wav));
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
+    $("player").src = url; $("download").href = url; $("download").download = `kantha-${stamp}.wav`;
+    $("result").hidden = false;
     setStatus(`Made ${audio.toFixed(1)} s of audio in ${seconds.toFixed(1)} s on this device.`);
   } catch (error) {
     console.error(error);
@@ -395,6 +407,92 @@ async function generate() {
   } finally {
     $("generate").disabled = false;
   }
+}
+
+// ----------------------------------------------------------------- recorder
+
+/** Record up to MAX_RECORD_SECONDS from the microphone; the clip becomes the reference voice. */
+async function startRecording() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !self.MediaRecorder) {
+    throw new Error("This browser cannot record audio here. Upload a recording instead.");
+  }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: false },
+    });
+  } catch (error) {
+    throw new Error(error.name === "NotAllowedError"
+      ? "Microphone access was blocked. Allow it in the browser's address bar, or upload a recording instead."
+      : `Could not open the microphone (${error.message}).`);
+  }
+  // The user may have picked another voice while the permission prompt was open.
+  if ($("voice").value !== "record") { stream.getTracks().forEach((track) => track.stop()); return; }
+  const recorder = new MediaRecorder(stream);
+  const parts = [];
+  const context = new (self.AudioContext || self.webkitAudioContext)();
+  const analyser = context.createAnalyser();
+  analyser.fftSize = 1024;
+  context.createMediaStreamSource(stream).connect(analyser);
+  const levels = new Float32Array(analyser.fftSize);
+  const started = performance.now();
+  let cancelled = false;
+
+  const tick = () => {
+    if (recorder.state !== "recording") return;
+    const elapsed = (performance.now() - started) / 1000;
+    analyser.getFloatTimeDomainData(levels);
+    $("rec-level").value = Math.min(1, 3 * peak(levels));
+    $("rec-time").textContent = `Recording ${elapsed.toFixed(1)} s of ${MAX_RECORD_SECONDS} s`;
+    if (elapsed >= MAX_RECORD_SECONDS) recorder.stop();
+    else requestAnimationFrame(tick);
+  };
+  recorder.addEventListener("dataavailable", (event) => { if (event.data.size) parts.push(event.data); });
+  recorder.addEventListener("stop", async () => {
+    stream.getTracks().forEach((track) => track.stop());
+    context.close();
+    state.recorder = null;
+    $("record").textContent = "Record again";
+    $("record").classList.remove("on");
+    $("rec-level").hidden = true;
+    if (cancelled) { $("rec-time").textContent = `Up to ${MAX_RECORD_SECONDS} s`; return; }
+    try {
+      const blob = new Blob(parts, { type: recorder.mimeType || "audio/webm" });
+      const wav = await decodeAudio(await blob.arrayBuffer());
+      // trimSilence keeps everything when nothing stands out, so check for a silent clip first.
+      const speech = peak(wav) < 0.01 ? 0 : trimSilence(wav).length / SAMPLE_RATE;
+      if (speech < MIN_RECORD_SECONDS) {
+        $("rec-time").textContent = `Only ${speech.toFixed(1)} s of speech was heard. Record at least ${MIN_RECORD_SECONDS} s.`;
+        return;
+      }
+      if (state.recording) URL.revokeObjectURL(state.recording.url);
+      // Store the clip as 24 kHz WAV: it is what the model hears, and it plays everywhere.
+      state.recording = { wav, url: URL.createObjectURL(encodeWav(wav)), text: $("rec-prompt").textContent.trim() };
+      $("rec-time").textContent = `Recorded ${speech.toFixed(1)} s of speech. This is now the voice to clone; if you read something other than the sentence, fix the transcript below.`;
+      if ($("voice").value === "record") await chooseVoice();
+    } catch (error) {
+      console.error(error);
+      $("rec-time").textContent = `Could not read the recording: ${error.message}`;
+    }
+  });
+  state.recorder = { stop: (cancel) => { cancelled = Boolean(cancel); if (recorder.state === "recording") recorder.stop(); } };
+  recorder.start();
+  $("record").textContent = "Stop";
+  $("record").classList.add("on");
+  $("rec-level").hidden = false;
+  requestAnimationFrame(tick);
+}
+
+function stopRecording(cancel = false) {
+  if (state.recorder) state.recorder.stop(cancel);
+}
+
+function toggleRecording() {
+  if (state.recorder) { stopRecording(); return; }
+  if (state.startingRecorder) return;   // still waiting for microphone permission
+  state.startingRecorder = true;
+  startRecording().catch((error) => { $("rec-time").textContent = error.message; })
+    .finally(() => { state.startingRecorder = false; });
 }
 
 // ---------------------------------------------------------------- benchmark
@@ -490,11 +588,13 @@ async function start() {
   try {
     state.voices = await (await fetch(VOICES + "voices.json")).json();
     for (const voice of state.voices) $("voice").add(new Option(voice.label, voice.id));
-    $("voice").add(new Option("Upload or record your own voice", "upload"));
+    $("voice").add(new Option("Record your voice (early preview)", "record"));
+    $("voice").add(new Option("Upload a recording", "upload"));
     $("voice").add(new Option("No reference (the model picks a voice)", "none"));
     renderBenchmark().catch((error) => console.error(error));
     $("voice").addEventListener("change", () => chooseVoice().catch((e) => setStatus(e.message)));
     $("upload").addEventListener("change", () => chooseVoice().catch((e) => setStatus(e.message)));
+    $("record").addEventListener("click", toggleRecording);
     await loadEverything();
     await chooseVoice();
     $("generate").addEventListener("click", generate);
