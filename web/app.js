@@ -426,6 +426,8 @@ async function startRecording() {
       ? "Microphone access was blocked. Allow it in the browser's address bar, or upload a recording instead."
       : `Could not open the microphone (${error.message}).`);
   }
+  // The user may have picked another voice while the permission prompt was open.
+  if ($("voice").value !== "record") { stream.getTracks().forEach((track) => track.stop()); return; }
   const recorder = new MediaRecorder(stream);
   const parts = [];
   const context = new (self.AudioContext || self.webkitAudioContext)();
@@ -457,7 +459,8 @@ async function startRecording() {
     try {
       const blob = new Blob(parts, { type: recorder.mimeType || "audio/webm" });
       const wav = await decodeAudio(await blob.arrayBuffer());
-      const speech = trimSilence(wav).length / SAMPLE_RATE;
+      // trimSilence keeps everything when nothing stands out, so check for a silent clip first.
+      const speech = peak(wav) < 0.01 ? 0 : trimSilence(wav).length / SAMPLE_RATE;
       if (speech < MIN_RECORD_SECONDS) {
         $("rec-time").textContent = `Only ${speech.toFixed(1)} s of speech was heard. Record at least ${MIN_RECORD_SECONDS} s.`;
         return;
@@ -486,7 +489,10 @@ function stopRecording(cancel = false) {
 
 function toggleRecording() {
   if (state.recorder) { stopRecording(); return; }
-  startRecording().catch((error) => { $("rec-time").textContent = error.message; });
+  if (state.startingRecorder) return;   // still waiting for microphone permission
+  state.startingRecorder = true;
+  startRecording().catch((error) => { $("rec-time").textContent = error.message; })
+    .finally(() => { state.startingRecorder = false; });
 }
 
 // ---------------------------------------------------------------- benchmark
